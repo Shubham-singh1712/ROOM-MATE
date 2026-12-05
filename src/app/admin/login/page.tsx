@@ -128,7 +128,7 @@ export default function AdminLoginPage() {
         </div>
 
         <Card className="space-y-5 p-6 sm:p-7">
-          <div className="grid grid-cols-2 rounded-xl border border-border-subtle bg-[#1b1b1b] p-1">
+          <div className="grid grid-cols-2 rounded-xl border border-border-subtle bg-surface p-1">
             <button
               type="button"
               onClick={() => {
@@ -137,7 +137,7 @@ export default function AdminLoginPage() {
               }}
               className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-accent text-[#151515]'
+                  ? 'bg-accent text-[#202020]'
                   : 'text-muted hover:text-foreground'
               }`}
             >
@@ -152,7 +152,7 @@ export default function AdminLoginPage() {
               }}
               className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 mode === 'register'
-                  ? 'bg-accent text-[#151515]'
+                  ? 'bg-accent text-[#202020]'
                   : 'text-muted hover:text-foreground'
               }`}
             >

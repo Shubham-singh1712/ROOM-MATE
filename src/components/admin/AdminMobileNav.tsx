@@ -44,7 +44,7 @@ export function AdminMobileNav() {
 
   return (
     <div className="lg:hidden">
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b border-border-subtle bg-[#151515]/95 px-4 backdrop-blur-md">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b border-border-subtle bg-background/95 px-4 backdrop-blur-sm">
         <BrandLogo href="/admin" subtitle="Seller Portal" />
         <div className="flex shrink-0 items-center gap-2">
           <ShopStatusBadge isOpen={shop.isOpen} compact />
@@ -52,7 +52,7 @@ export function AdminMobileNav() {
             type="button"
             onClick={toggleMute}
             aria-label={isMuted ? 'Unmute order alerts' : 'Mute order alerts'}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface text-foreground cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-card text-foreground cursor-pointer"
           >
             {isMuted ? (
               <VolumeX className="h-4 w-4 text-muted" aria-hidden="true" />
@@ -65,7 +65,7 @@ export function AdminMobileNav() {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Close seller menu' : 'Open seller menu'}
             aria-expanded={menuOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface text-foreground cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-card text-foreground cursor-pointer"
           >
             {menuOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -95,7 +95,7 @@ export function AdminMobileNav() {
                 className={cn(
                   'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium',
                   isActive
-                    ? 'bg-accent text-[#151515] font-semibold'
+                    ? 'bg-accent text-[#202020] font-semibold'
                     : 'text-muted hover:text-foreground'
                 )}
               >
@@ -104,7 +104,7 @@ export function AdminMobileNav() {
                   <span>{item.label}</span>
                 </span>
                 {item.href === '/admin/orders' && pendingCount > 0 ? (
-                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#151515]">
+                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#202020]">
                     {pendingCount}
                   </span>
                 ) : null}
@@ -138,7 +138,7 @@ export function AdminMobileNav() {
 
       <nav
         aria-label="Mobile seller quick tabs"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-[#151515]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm"
       >
         <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
           {ADMIN_NAV_ITEMS.map((item) => {
@@ -158,7 +158,7 @@ export function AdminMobileNav() {
                 <span className="relative">
                   {renderAdminIcon(item.iconName)}
                   {item.href === '/admin/orders' && pendingCount > 0 ? (
-                    <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-[#151515]">
+                    <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-[#202020]">
                       {pendingCount}
                     </span>
                   ) : null}

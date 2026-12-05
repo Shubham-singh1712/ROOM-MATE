@@ -15,8 +15,8 @@ export function EmptyState({
   action,
 }: EmptyStateProps) {
   return (
-    <Card className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-border-subtle bg-[#1b1b1b] text-accent">
+    <Card className="flex flex-col items-center justify-center px-6 py-10 text-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-border-subtle bg-surface text-accent">
         {icon}
       </div>
       <h3 className="text-base font-semibold text-foreground">{title}</h3>

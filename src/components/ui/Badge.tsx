@@ -10,11 +10,11 @@ interface BadgeProps {
 }
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'bg-white/5 text-muted border-border-subtle',
-  accent: 'bg-accent/15 text-accent border-accent/30',
-  success: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-  danger: 'bg-red-500/15 text-red-400 border-red-500/30',
-  warning: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+  neutral: 'bg-white/8 text-muted border-border-subtle',
+  accent: 'bg-accent/15 text-accent border-accent/35',
+  success: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+  danger: 'bg-red-500/15 text-red-300 border-red-500/35',
+  warning: 'bg-amber-500/15 text-amber-200 border-amber-500/35',
 };
 
 export function Badge({

@@ -313,8 +313,8 @@ export function OrderTrackView({
                     isCurrent
                       ? 'border-accent bg-accent/10'
                       : completed
-                        ? 'border-emerald-500/30 bg-emerald-500/8'
-                        : 'border-border-subtle bg-[#1b1b1b]'
+                        ? 'border-emerald-500/30 bg-emerald-500/10'
+                        : 'border-border-subtle bg-surface'
                   }`}
                 >
                   <div className="flex items-center gap-2">

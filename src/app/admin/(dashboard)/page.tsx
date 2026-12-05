@@ -84,7 +84,7 @@ export default function AdminOverviewPage() {
             <Link key={entry.href} href={entry.href} className="group block">
               <Card className="flex h-full flex-col justify-between p-5 transition-colors group-hover:border-accent/50">
                 <div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1b1b1b] text-accent">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface text-accent">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <h2 className="mt-4 text-base font-semibold text-foreground group-hover:text-accent transition-colors">

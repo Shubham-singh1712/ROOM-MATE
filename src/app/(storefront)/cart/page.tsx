@@ -198,7 +198,7 @@ export default function CartPage() {
                 >
                   <Link
                     href={`/product/${product.id}`}
-                    className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border-subtle bg-[#1b1b1b]"
+                    className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border-subtle bg-surface"
                   >
                     {product.imageUrl ? (
                       <Image
@@ -238,7 +238,7 @@ export default function CartPage() {
                     </p>
 
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="inline-flex items-center rounded-lg border border-border-subtle bg-[#1b1b1b] p-0.5">
+                      <div className="inline-flex items-center rounded-lg border border-border-subtle bg-surface p-0.5">
                         <button
                           type="button"
                           onClick={() => updateQuantity(product.id, quantity - 1)}
@@ -300,7 +300,7 @@ export default function CartPage() {
               </div>
             </dl>
 
-            <div className="space-y-2 rounded-xl border border-border-subtle bg-[#1b1b1b] p-3.5 text-xs">
+            <div className="space-y-2 rounded-xl border border-border-subtle bg-surface p-3.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-foreground">
                   Delivery Eligibility

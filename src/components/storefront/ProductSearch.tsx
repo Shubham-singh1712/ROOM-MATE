@@ -23,7 +23,7 @@ export function ProductSearch({ value, onChange }: ProductSearchProps) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search Maggi, Lays, Cola..."
-        className="h-11 w-full rounded-xl border border-border-subtle bg-surface pl-10 pr-9 text-sm text-foreground placeholder:text-muted/75 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+        className="h-11 w-full rounded-xl border border-border-subtle bg-card pl-10 pr-9 text-sm text-foreground placeholder:text-muted/75 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
       />
       {value ? (
         <button

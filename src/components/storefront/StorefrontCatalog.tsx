@@ -1,7 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { AlertTriangle, PackageSearch, RefreshCw, Store } from 'lucide-react';
+import {
+  AlertTriangle,
+  Home,
+  PackageSearch,
+  RefreshCw,
+  Store,
+} from 'lucide-react';
 import { SampleDataNotice } from '@/components/shared/SampleDataNotice';
 import { useStorefront } from '@/components/storefront/StorefrontProvider';
 import { Button } from '@/components/ui/Button';
@@ -104,8 +110,20 @@ export function StorefrontCatalog() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <HeroSection shop={shop} availableCount={scopedAvailableCount} />
+
+      <div className="flex flex-col gap-1.5 rounded-2xl border border-border-subtle bg-surface px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2 text-foreground">
+          <Home className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+          <span className="font-semibold">
+            Room delivery available on orders above ₹80.
+          </span>
+        </div>
+        <span className="text-muted">
+          Orders of ₹80 or less are available for self pickup.
+        </span>
+      </div>
 
       {source === 'sample' ? (
         <SampleDataNotice
@@ -119,11 +137,10 @@ export function StorefrontCatalog() {
           <button
             type="button"
             onClick={() => setSelectedShopId('all')}
-            className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-              selectedShopId === 'all'
-                ? 'border-accent bg-accent text-[#151515]'
-                : 'border-border-subtle bg-surface text-muted hover:text-foreground'
-            }`}
+            className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${selectedShopId === 'all'
+              ? 'border-accent bg-accent text-[#202020]'
+              : 'border-border-subtle bg-card text-muted hover:text-foreground'
+              }`}
           >
             All Stores ({shops.length})
           </button>
@@ -134,16 +151,14 @@ export function StorefrontCatalog() {
                 key={entry.id}
                 type="button"
                 onClick={() => setSelectedShopId(entry.id)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                  active
-                    ? 'border-accent bg-accent text-[#151515]'
-                    : 'border-border-subtle bg-surface text-muted hover:text-foreground'
-                }`}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${active
+                  ? 'border-accent bg-accent text-[#202020]'
+                  : 'border-border-subtle bg-card text-muted hover:text-foreground'
+                  }`}
               >
                 <span
-                  className={`h-2 w-2 rounded-full ${
-                    entry.isOpen ? 'bg-emerald-400' : 'bg-red-400'
-                  }`}
+                  className={`h-2 w-2 rounded-full ${entry.isOpen ? 'bg-emerald-400' : 'bg-red-400'
+                    }`}
                   aria-hidden="true"
                 />
                 <span>{entry.name}</span>
@@ -196,7 +211,7 @@ export function StorefrontCatalog() {
             }
           />
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-5">
             {filteredProducts.map((product) => {
               const owningShop = shopMap.get(product.shopId) ?? shop;
               return (

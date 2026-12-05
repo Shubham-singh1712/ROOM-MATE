@@ -28,8 +28,8 @@ export function CategoryFilter({ selected, onSelect }: CategoryFilterProps) {
             className={cn(
               'shrink-0 rounded-full border px-4 py-2 text-xs font-semibold tracking-wide transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70',
               isActive
-                ? 'border-accent bg-accent text-[#151515]'
-                : 'border-border-subtle bg-surface text-muted hover:border-white/20 hover:text-foreground'
+                ? 'border-accent bg-accent text-[#202020]'
+                : 'border-border-subtle bg-card text-muted hover:border-white/25 hover:text-foreground'
             )}
           >
             {category.label}

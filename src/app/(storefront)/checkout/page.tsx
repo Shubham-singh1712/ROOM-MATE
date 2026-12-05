@@ -367,7 +367,7 @@ export default function CheckoutPage() {
                   className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                     effectiveDeliveryMethod === 'self_pickup'
                       ? 'border-accent bg-accent/10'
-                      : 'border-border-subtle bg-[#1b1b1b] hover:border-white/20'
+                      : 'border-border-subtle bg-surface hover:border-white/20'
                   }`}
                 >
                   <Store
@@ -394,10 +394,10 @@ export default function CheckoutPage() {
                   onClick={() => setDeliveryMethod('room_delivery')}
                   className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${
                     !isRoomDeliveryAllowed
-                      ? 'border-border-subtle bg-[#161616] opacity-55 cursor-not-allowed'
+                      ? 'border-border-subtle bg-background opacity-55 cursor-not-allowed'
                       : effectiveDeliveryMethod === 'room_delivery'
                         ? 'border-accent bg-accent/10 cursor-pointer'
-                        : 'border-border-subtle bg-[#1b1b1b] hover:border-white/20 cursor-pointer'
+                        : 'border-border-subtle bg-surface hover:border-white/20 cursor-pointer'
                   }`}
                 >
                   <Home

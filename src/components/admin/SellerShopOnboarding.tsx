@@ -122,7 +122,7 @@ export function SellerShopOnboarding({
 
         <Card className="space-y-6 p-6 sm:p-8">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-[#151515]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-[#202020]">
               <Store className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="space-y-1">
@@ -167,7 +167,7 @@ export function SellerShopOnboarding({
                 onChange={(e) => setDescription(e.target.value)}
                 disabled={isSubmitting}
                 placeholder="Tell students what you stock and your pickup wing..."
-                className="w-full rounded-xl border border-border-subtle bg-[#1b1b1b] p-3.5 text-sm text-foreground placeholder:text-muted/70 focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border-subtle bg-surface p-3.5 text-sm text-foreground placeholder:text-muted/75 focus:border-accent focus:outline-none"
               />
             </div>
 
@@ -206,7 +206,7 @@ export function SellerShopOnboarding({
               </span>
               <div className="flex flex-wrap items-center gap-4">
                 {logoUrl ? (
-                  <div className="relative h-14 w-14 overflow-hidden rounded-xl border border-border-subtle bg-[#1b1b1b]">
+                  <div className="relative h-14 w-14 overflow-hidden rounded-xl border border-border-subtle bg-surface">
                     <Image
                       src={logoUrl}
                       alt="Shop logo preview"
@@ -217,7 +217,7 @@ export function SellerShopOnboarding({
                   </div>
                 ) : null}
 
-                <label className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-[#1b1b1b] px-4 py-2.5 text-xs font-medium text-foreground hover:border-accent/60 cursor-pointer">
+                <label className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-medium text-foreground hover:border-accent/60 cursor-pointer">
                   <UploadCloud className="h-4 w-4 text-accent" aria-hidden="true" />
                   <span>
                     {isUploadingLogo

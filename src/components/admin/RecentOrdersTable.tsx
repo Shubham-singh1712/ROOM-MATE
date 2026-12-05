@@ -100,7 +100,7 @@ export function RecentOrdersTable() {
                 {order.trackingToken ? (
                   <Link
                     href={`/track/${order.trackingToken}`}
-                    className="rounded-lg border border-border-subtle bg-[#1b1b1b] px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/50 transition-colors"
+                    className="rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/50 transition-colors"
                   >
                     Track Link
                   </Link>

@@ -47,9 +47,9 @@ export default function StorefrontLayout({ children }: LayoutProps<'/'>) {
     <Suspense
       fallback={
         <div className="flex min-h-screen flex-col bg-background text-foreground">
-          <header className="h-16 border-b border-border-subtle bg-[#151515]" />
+          <header className="h-16 border-b border-border-subtle bg-background" />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-            <div className="h-56 animate-pulse rounded-3xl border border-border-subtle bg-surface" />
+            <div className="h-56 animate-pulse rounded-3xl border border-border-subtle bg-card" />
           </main>
         </div>
       }

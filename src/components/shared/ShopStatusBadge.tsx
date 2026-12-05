@@ -19,9 +19,9 @@ export function ShopStatusBadge({
         }`}
         aria-hidden="true"
       />
-      <span>{isOpen ? 'Open Now' : 'Closed'}</span>
+      <span>{isOpen ? 'OPEN NOW' : 'CLOSED'}</span>
       {!compact && openingHours ? (
-        <span className="hidden sm:inline text-xs opacity-80">
+        <span className="hidden sm:inline text-[11px] font-medium opacity-85">
           • {openingHours}
         </span>
       ) : null}

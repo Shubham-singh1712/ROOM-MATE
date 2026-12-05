@@ -263,7 +263,7 @@ export default function AdminProductsPage() {
                     category: e.target.value as ProductCategory,
                   }))
                 }
-                className="h-11 w-full rounded-xl border border-border-subtle bg-[#1b1b1b] px-3.5 text-sm text-foreground focus:border-accent focus:outline-none"
+                className="h-11 w-full rounded-xl border border-border-subtle bg-surface px-3.5 text-sm text-foreground focus:border-accent focus:outline-none"
               >
                 {CATEGORY_OPTIONS.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -320,7 +320,7 @@ export default function AdminProductsPage() {
                   setForm((p) => ({ ...p, description: e.target.value }))
                 }
                 placeholder="Brief item description..."
-                className="w-full rounded-xl border border-border-subtle bg-[#1b1b1b] p-3 text-sm text-foreground placeholder:text-muted/70 focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border-subtle bg-surface p-3 text-sm text-foreground placeholder:text-muted/75 focus:border-accent focus:outline-none"
               />
             </div>
 
@@ -330,7 +330,7 @@ export default function AdminProductsPage() {
               </label>
               <div className="flex flex-wrap items-center gap-4">
                 {form.imageUrl ? (
-                  <div className="relative h-16 w-16 overflow-hidden rounded-xl border border-border-subtle bg-[#1b1b1b]">
+                  <div className="relative h-16 w-16 overflow-hidden rounded-xl border border-border-subtle bg-surface">
                     <Image
                       src={form.imageUrl}
                       alt="Product image preview"
@@ -341,7 +341,7 @@ export default function AdminProductsPage() {
                   </div>
                 ) : null}
 
-                <label className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-[#1b1b1b] px-4 py-2.5 text-xs font-medium text-foreground hover:border-accent/60 cursor-pointer">
+                <label className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-medium text-foreground hover:border-accent/60 cursor-pointer">
                   <UploadCloud className="h-4 w-4 text-accent" aria-hidden="true" />
                   <span>{form.imageUrl ? 'Replace Image' : 'Upload Image'}</span>
                   <input
@@ -432,7 +432,7 @@ export default function AdminProductsPage() {
                 className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-border-subtle bg-[#1b1b1b]">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-border-subtle bg-surface">
                     {product.imageUrl ? (
                       <Image
                         src={product.imageUrl}
@@ -503,7 +503,7 @@ export default function AdminProductsPage() {
                   ) : (
                     <>
                       {source !== 'sample' && product.stockQuantity !== null ? (
-                        <div className="inline-flex items-center rounded-lg border border-border-subtle bg-[#1b1b1b] p-0.5">
+                        <div className="inline-flex items-center rounded-lg border border-border-subtle bg-surface p-0.5">
                           <button
                             type="button"
                             disabled={isMutating || product.stockQuantity <= 0}

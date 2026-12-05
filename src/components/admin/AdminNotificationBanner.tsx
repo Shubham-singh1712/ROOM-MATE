@@ -23,7 +23,7 @@ export function AdminNotificationBanner() {
       className="mb-6 flex flex-col gap-3 rounded-2xl border border-accent/50 bg-accent/12 p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-[#151515]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-[#202020]">
           <BellRing className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
@@ -34,8 +34,11 @@ export function AdminNotificationBanner() {
             </span>
           </p>
           <p className="text-xs text-muted">
-            {newOrderAlert.customerName} (Room {newOrderAlert.roomNumber}) •{' '}
-            {newOrderAlert.items.length} item(s)
+            {newOrderAlert.customerName} (
+            {newOrderAlert.deliveryMethod === 'room_delivery'
+              ? `Room Delivery • ${newOrderAlert.hostelBlock ? `${newOrderAlert.hostelBlock} ` : ''}Room ${newOrderAlert.roomNumber}`
+              : 'Self Pickup'}
+            ) • {newOrderAlert.items.length} item(s)
           </p>
         </div>
       </div>

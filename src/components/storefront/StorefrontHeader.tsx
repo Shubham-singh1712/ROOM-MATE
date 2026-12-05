@@ -16,7 +16,7 @@ export function StorefrontHeader() {
   const { shop } = useStorefront();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-subtle bg-[#151515]/92 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border-subtle bg-background/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <BrandLogo />
@@ -69,11 +69,11 @@ export function StorefrontHeader() {
           <Link
             href="/cart"
             aria-label={`Shopping cart with ${isHydrated ? totalItems : 0} items`}
-            className="inline-flex h-10 items-center gap-2.5 rounded-xl border border-border-subtle bg-surface px-3.5 text-sm font-medium text-foreground transition-colors hover:border-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:border-accent/60 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
           >
             <ShoppingBag className="h-4 w-4 text-accent" aria-hidden="true" />
             <span className="hidden sm:inline">Cart</span>
-            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 font-mono text-xs font-bold text-[#151515]">
+            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 font-mono text-xs font-bold text-[#202020]">
               {isHydrated ? totalItems : 0}
             </span>
             {isHydrated && totalItems > 0 ? (

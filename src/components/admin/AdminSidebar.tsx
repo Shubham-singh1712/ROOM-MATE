@@ -45,13 +45,13 @@ export function AdminSidebar() {
   } = useAdminShop();
 
   return (
-    <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-border-subtle bg-[#151515]">
+    <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-border-subtle bg-surface">
       <div className="flex h-16 items-center justify-between border-b border-border-subtle px-5">
         <BrandLogo href="/admin" subtitle="Seller Portal" />
       </div>
 
-      <div className="px-4 py-4">
-        <div className="rounded-xl border border-border-subtle bg-surface p-3 space-y-2">
+      <div className="p-4">
+        <div className="rounded-xl border border-border-subtle bg-card p-3.5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
               Active Shop
@@ -67,7 +67,7 @@ export function AdminSidebar() {
         </div>
       </div>
 
-      <nav aria-label="Seller sidebar navigation" className="flex-1 space-y-1 px-3">
+      <nav aria-label="Seller sidebar navigation" className="flex-1 space-y-1.5 px-3">
         {ADMIN_NAV_ITEMS.map((item) => {
           const isActive =
             item.href === '/admin'
@@ -81,8 +81,8 @@ export function AdminSidebar() {
               className={cn(
                 'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
                 isActive
-                  ? 'bg-accent text-[#151515] font-semibold'
-                  : 'text-muted hover:bg-surface hover:text-foreground'
+                  ? 'bg-accent text-[#202020] font-semibold'
+                  : 'text-muted hover:bg-card hover:text-foreground'
               )}
             >
               <span className="flex items-center gap-3">
@@ -94,8 +94,8 @@ export function AdminSidebar() {
                   className={cn(
                     'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[11px] font-bold',
                     isActive
-                      ? 'bg-[#151515] text-accent'
-                      : 'bg-accent text-[#151515]'
+                      ? 'bg-[#202020] text-accent'
+                      : 'bg-accent text-[#202020]'
                   )}
                 >
                   {pendingCount}
@@ -110,7 +110,7 @@ export function AdminSidebar() {
         <button
           type="button"
           onClick={toggleMute}
-          className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-foreground cursor-pointer"
+          className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium text-muted transition-colors hover:bg-card hover:text-foreground cursor-pointer"
         >
           <span>{isMuted ? 'Order Alerts Muted' : 'Order Sound On'}</span>
           {isMuted ? (
@@ -123,7 +123,7 @@ export function AdminSidebar() {
         <Link
           href="/"
           prefetch={false}
-          className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-foreground"
+          className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium text-muted transition-colors hover:bg-card hover:text-foreground"
         >
           <span>View Customer Storefront</span>
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

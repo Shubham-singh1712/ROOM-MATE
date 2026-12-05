@@ -225,16 +225,16 @@ function AdminOrdersContent() {
               }}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 isActive
-                  ? 'border-accent bg-accent text-[#151515]'
-                  : 'border-border-subtle bg-surface text-muted hover:text-foreground'
+                  ? 'border-accent bg-accent text-[#202020]'
+                  : 'border-border-subtle bg-card text-muted hover:text-foreground'
               }`}
             >
               <span>{tab.label}</span>
               <span
                 className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[11px] font-bold ${
                   isActive
-                    ? 'bg-[#151515] text-accent'
-                    : 'bg-[#1b1b1b] text-foreground'
+                    ? 'bg-[#202020] text-accent'
+                    : 'bg-surface text-foreground'
                 }`}
               >
                 {count}
@@ -314,7 +314,7 @@ function AdminOrdersContent() {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-border-subtle bg-[#1b1b1b] p-3.5">
+                <div className="rounded-xl border border-border-subtle bg-surface p-3.5">
                   <ul className="space-y-1.5 text-xs">
                     {order.items.map((item) => (
                       <li

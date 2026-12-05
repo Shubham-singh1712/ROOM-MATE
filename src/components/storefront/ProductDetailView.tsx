@@ -65,7 +65,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
 
       <Card className="overflow-hidden p-5 sm:p-8">
         <div className="grid gap-8 md:grid-cols-2 md:items-center">
-          <div className="relative aspect-square overflow-hidden rounded-2xl border border-border-subtle bg-[#1d1d1d]">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border-subtle bg-surface">
             {product.imageUrl ? (
               <Image
                 src={product.imageUrl}
@@ -107,7 +107,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
               {product.description || 'Fresh hostel convenience item.'}
             </p>
 
-            <div className="flex items-center gap-2 rounded-xl border border-border-subtle bg-[#1b1b1b] px-3.5 py-2.5 text-xs text-muted">
+            <div className="flex items-center gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-xs text-muted">
               <Clock className="h-4 w-4 text-accent" aria-hidden="true" />
               <span>
                 Pickup from {shop.hostelName} ({shop.locationLabel})
@@ -129,7 +129,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                   Add to Cart — {formatInr(product.priceInr)}
                 </Button>
               ) : (
-                <div className="flex flex-1 items-center justify-between rounded-xl border border-accent/40 bg-[#1b1b1b] p-1.5">
+                <div className="flex flex-1 items-center justify-between rounded-xl border border-accent/40 bg-surface p-1.5">
                   <button
                     type="button"
                     onClick={() => updateQuantity(product.id, quantity - 1)}
@@ -146,7 +146,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                     disabled={quantity >= maxQty}
                     onClick={() => updateQuantity(product.id, quantity + 1)}
                     aria-label="Increase quantity"
-                    className="flex h-9 w-11 items-center justify-center rounded-lg bg-accent text-[#151515] hover:bg-accent-hover cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex h-9 w-11 items-center justify-center rounded-lg bg-accent text-[#202020] hover:bg-accent-hover cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
