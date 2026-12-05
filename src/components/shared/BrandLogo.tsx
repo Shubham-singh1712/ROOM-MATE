@@ -22,7 +22,7 @@ export function BrandLogo({
         className
       )}
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-[#202020] transition-transform duration-150 group-hover:scale-105">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-[#242424] transition-transform duration-150 group-hover:scale-105">
         <MoonStar className="h-5 w-5 stroke-[2.2]" aria-hidden="true" />
       </span>
       <span className="flex min-w-0 flex-col leading-none">

@@ -34,7 +34,7 @@ export function Input({
         <input
           id={id}
           className={cn(
-            'h-11 w-full rounded-xl border border-border-subtle bg-surface px-3.5 text-sm text-foreground placeholder:text-muted/75 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-50',
+            'h-11 w-full rounded-xl border border-border-subtle bg-card px-3.5 text-sm text-foreground placeholder:text-muted/75 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:opacity-50',
             leadingIcon ? 'pl-10' : '',
             className
           )}

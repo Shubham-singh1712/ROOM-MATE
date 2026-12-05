@@ -215,7 +215,7 @@ export function OrderTrackView({
             <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
           </div>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-            <Store className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <Store className="h-3.5 w-3.5 text-foreground" aria-hidden="true" />
             <span>
               {order.shopName} • {order.shopLocation}
             </span>
@@ -223,8 +223,8 @@ export function OrderTrackView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3.5 py-2 text-xs text-muted">
-            <Clock className="h-4 w-4 text-accent" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-card px-3.5 py-2 text-xs text-muted">
+            <Clock className="h-4 w-4 text-foreground" aria-hidden="true" />
             Placed at {formatTimeShort(order.createdAt)}
           </span>
           {source === 'supabase' ? (
@@ -271,7 +271,7 @@ export function OrderTrackView({
       {error ? (
         <div
           role="status"
-          className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200"
+          className="rounded-xl border border-accent/60 bg-accent/20 px-4 py-3 text-xs text-foreground"
         >
           {error} Showing last synced order state.
         </div>
@@ -283,18 +283,18 @@ export function OrderTrackView({
         </h2>
 
         {isTerminatedNegative ? (
-          <div className="mt-4 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
+          <div className="mt-4 flex items-start gap-3 rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-foreground">
             <XCircle
-              className="mt-0.5 h-5 w-5 shrink-0 text-red-400"
+              className="mt-0.5 h-5 w-5 shrink-0 text-danger"
               aria-hidden="true"
             />
             <div>
-              <p className="font-semibold text-red-300">
+              <p className="font-semibold text-danger">
                 {order.status === 'rejected'
                   ? 'Order Rejected by Seller'
                   : 'Order Cancelled'}
               </p>
-              <p className="mt-0.5 text-xs text-red-200/80">
+              <p className="mt-0.5 text-xs text-foreground/85">
                 {order.status === 'rejected'
                   ? 'The seller could not fulfill this order right now. No cash payment is due.'
                   : 'This order has been cancelled. No cash payment is due.'}
@@ -311,9 +311,9 @@ export function OrderTrackView({
                   key={step.key}
                   className={`rounded-xl border p-3.5 transition-colors ${
                     isCurrent
-                      ? 'border-accent bg-accent/10'
+                      ? 'border-accent bg-accent/22'
                       : completed
-                        ? 'border-emerald-500/30 bg-emerald-500/10'
+                        ? 'border-success/35 bg-success/10'
                         : 'border-border-subtle bg-surface'
                   }`}
                 >
@@ -321,21 +321,21 @@ export function OrderTrackView({
                     {step.key === 'preparing' ? (
                       <ChefHat
                         className={`h-4 w-4 ${
-                          completed ? 'text-accent' : 'text-muted'
+                          completed ? 'text-foreground' : 'text-muted'
                         }`}
                         aria-hidden="true"
                       />
                     ) : step.key === 'ready' || step.key === 'completed' ? (
                       <PackageCheck
                         className={`h-4 w-4 ${
-                          completed ? 'text-emerald-400' : 'text-muted'
+                          completed ? 'text-success' : 'text-muted'
                         }`}
                         aria-hidden="true"
                       />
                     ) : (
                       <CheckCircle2
                         className={`h-4 w-4 ${
-                          completed ? 'text-emerald-400' : 'text-muted'
+                          completed ? 'text-success' : 'text-muted'
                         }`}
                         aria-hidden="true"
                       />
@@ -401,18 +401,18 @@ export function OrderTrackView({
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
               <span>Payment Method</span>
               <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                <Banknote className="h-4 w-4 text-accent" aria-hidden="true" />
+                <Banknote className="h-4 w-4 text-foreground" aria-hidden="true" />
                 CASH AT PICKUP
               </span>
             </div>
 
-            <div className="rounded-xl border border-accent/25 bg-accent/8 p-3.5">
+            <div className="rounded-xl border border-accent/55 bg-accent/18 p-3.5">
               <div className="flex items-start gap-2.5">
                 <Info
-                  className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
                   aria-hidden="true"
                 />
-                <p className="text-xs leading-relaxed text-foreground/90">
+                <p className="text-xs leading-relaxed text-foreground">
                   {order.deliveryMethod === 'room_delivery'
                     ? `Room Delivery to ${order.hostelBlock ? `${order.hostelBlock}, ` : ''}Room ${order.roomNumber}. Wait for the seller to prepare and bring your order.`
                     : PICKUP_INSTRUCTIONS}
@@ -445,7 +445,7 @@ export function OrderTrackView({
             ))}
             <li className="flex items-center justify-between border-t border-border-subtle pt-3 font-bold text-foreground">
               <span>Total Amount</span>
-              <span className="font-mono text-accent tabular-nums">
+              <span className="font-mono text-foreground tabular-nums">
                 {formatInr(order.totalAmountInr)}
               </span>
             </li>

@@ -12,6 +12,60 @@
   --text-secondary: #b8b5ae;
   --status-success: #22c55e;
   --status-error: #ef4444;
+  --badge-neutral-bg: rgba(255, 255, 255, 0.08);
+  --badge-accent-bg: rgba(244, 197, 66, 0.15);
+  --badge-accent-fg: #f4c542;
+  --badge-accent-border: rgba(244, 197, 66, 0.35);
+  --badge-success-bg: rgba(34, 197, 94, 0.15);
+  --badge-success-fg: #86efac;
+  --badge-success-border: rgba(34, 197, 94, 0.35);
+  --badge-danger-bg: rgba(239, 68, 68, 0.15);
+  --badge-danger-fg: #fca5a5;
+  --badge-danger-border: rgba(239, 68, 68, 0.35);
+  --badge-warning-bg: rgba(245, 158, 11, 0.15);
+  --badge-warning-fg: #fde68a;
+  --badge-warning-border: rgba(245, 158, 11, 0.35);
+}
+
+.theme-storefront {
+  --bg-primary: #F6F3EC;
+  --bg-secondary: #EEEAE1;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --border-subtle: #E6E1D8;
+  --accent: #F4C542;
+  --accent-hover: #E8B82E;
+  --text-primary: #242424;
+  --text-secondary: #77716A;
+  --status-success: #278653;
+  --status-error: #D84B4B;
+  --badge-neutral-bg: #EEEAE1;
+  --badge-accent-bg: rgba(244, 197, 66, 0.25);
+  --badge-accent-fg: #242424;
+  --badge-accent-border: rgba(244, 197, 66, 0.65);
+  --badge-success-bg: rgba(39, 134, 83, 0.12);
+  --badge-success-fg: #278653;
+  --badge-success-border: rgba(39, 134, 83, 0.28);
+  --badge-danger-bg: rgba(216, 75, 75, 0.11);
+  --badge-danger-fg: #D84B4B;
+  --badge-danger-border: rgba(216, 75, 75, 0.28);
+  --badge-warning-bg: rgba(244, 197, 66, 0.24);
+  --badge-warning-fg: #7A5400;
+  --badge-warning-border: rgba(212, 160, 23, 0.45);
+  color-scheme: light;
+}
+
+:root:has(.theme-storefront) {
+  --bg-primary: #F6F3EC;
+  --bg-secondary: #EEEAE1;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --border-subtle: #E6E1D8;
+  --text-primary: #242424;
+  --text-secondary: #77716A;
+  --status-success: #278653;
+  --status-error: #D84B4B;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -37,7 +91,6 @@
 html {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  color-scheme: dark;
   overflow-x: clip;
 }
 
@@ -60,6 +113,6 @@ body {
 }
 
 ::selection {
-  background-color: rgba(244, 197, 66, 0.28);
-  color: #f4f1e9;
+  background-color: rgba(244, 197, 66, 0.35);
+  color: #242424;
 }

@@ -28,20 +28,20 @@ export function StorefrontFooter() {
               Store Hours &amp; Contact
             </p>
             <p className="flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden="true" />
               <span>
                 {shop?.openingHours ?? '9:00 PM – 3:00 AM'}
               </span>
             </p>
             <p className="flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden="true" />
               <span>
                 {shop ? `${shop.name} • ${shop.address ?? shop.locationLabel}` : 'Hostel Pickup Point'}
               </span>
             </p>
             {shop?.contactPhone ? (
               <p className="flex items-center gap-1.5 font-mono text-foreground">
-                <Phone className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                <Phone className="h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden="true" />
                 <span>{shop.contactPhone}</span>
               </p>
             ) : null}
@@ -62,13 +62,13 @@ export function StorefrontFooter() {
           <div className="flex flex-wrap items-center gap-4">
             <Link
               href="/cart"
-              className="font-medium text-foreground/85 hover:text-accent transition-colors"
+              className="font-medium text-foreground hover:underline transition-colors"
             >
               Cart
             </Link>
             <Link
               href="/track/rm-night-104"
-              className="font-medium text-foreground/85 hover:text-accent transition-colors"
+              className="font-medium text-foreground hover:underline transition-colors"
             >
               Track Order
             </Link>

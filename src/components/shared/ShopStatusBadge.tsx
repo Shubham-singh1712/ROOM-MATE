@@ -15,7 +15,7 @@ export function ShopStatusBadge({
     <Badge tone={isOpen ? 'success' : 'danger'}>
       <span
         className={`h-2 w-2 rounded-full ${
-          isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'
+          isOpen ? 'bg-success animate-pulse' : 'bg-danger'
         }`}
         aria-hidden="true"
       />

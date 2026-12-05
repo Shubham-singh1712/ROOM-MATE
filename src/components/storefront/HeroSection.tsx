@@ -23,21 +23,17 @@ interface HeroSectionProps {
 export function HeroSection({ shop, availableCount }: HeroSectionProps) {
   return (
     <section className="space-y-4">
-      <div className="rounded-3xl border border-border-subtle bg-card p-5 sm:p-7">
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_0.85fr] lg:items-center">
+      <div className="rounded-3xl border border-border-subtle bg-card p-6 shadow-[0_2px_12px_rgba(36,36,36,0.04)] sm:p-8">
+        <div className="grid gap-6 lg:grid-cols-[1.35fr_0.9fr] lg:items-center">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <ShopStatusBadge
                 isOpen={shop.isOpen}
                 openingHours={shop.openingHours}
               />
-              <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border-subtle bg-surface px-3 py-0.5 text-xs font-medium text-foreground/90">
-                <Store className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border-subtle bg-surface px-3 py-0.5 text-xs font-medium text-foreground">
+                <Store className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
                 <span className="truncate">{shop.name}</span>
-              </span>
-              <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border-subtle bg-surface px-3 py-0.5 text-xs text-muted">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-                <span className="truncate">{shop.address ?? shop.locationLabel}</span>
               </span>
             </div>
 
@@ -54,14 +50,17 @@ export function HeroSection({ shop, availableCount }: HeroSectionProps) {
                 </div>
               ) : null}
 
-              <div className="min-w-0 flex-1 space-y-2">
-                <h1 className="break-words text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-[2.15rem] lg:leading-[1.15]">
-                  Late-night cravings?{' '}
-                  <span className="text-accent">We&apos;ve got you.</span>
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <h1 className="break-words text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]">
+                  Midnight cravings?
+                  <br />
+                  <span className="inline-block rounded-lg bg-accent/55 px-2 py-0.5 text-foreground">
+                    We&apos;ve got you.
+                  </span>
                 </h1>
-                <p className="max-w-xl text-sm leading-relaxed text-muted">
-                  Your hostel&apos;s little convenience store. Browse what&apos;s
-                  available and order without leaving your room.
+                <p className="max-w-xl text-sm leading-relaxed text-muted sm:text-[15px]">
+                  Your hostel&apos;s little convenience store. Everything you
+                  need, just a few steps away.
                 </p>
               </div>
             </div>
@@ -81,35 +80,36 @@ export function HeroSection({ shop, availableCount }: HeroSectionProps) {
             </div>
           </div>
 
-          <div className="space-y-3 rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5">
+          <div className="space-y-3.5 rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5">
             <div className="flex items-center justify-between border-b border-border-subtle pb-2.5">
               <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-                Store Details
+                Store Info
               </span>
-              <span className="text-xs font-semibold text-accent">
-                Cash at Pickup / Delivery
+              <span className="rounded-full bg-card px-2.5 py-0.5 text-[11px] font-semibold text-foreground border border-border-subtle">
+                Cash on Pickup / Delivery
               </span>
             </div>
 
             <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
               <div className="min-w-0">
-                <dt className="text-xs text-muted">Night Hours</dt>
+                <dt className="text-xs text-muted">Opening Hours</dt>
                 <dd className="mt-1 flex items-center gap-1.5 font-semibold text-foreground">
-                  <Clock className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
                   <span className="truncate">{shop.openingHours}</span>
                 </dd>
               </div>
               <div className="min-w-0">
-                <dt className="text-xs text-muted">Pickup Point</dt>
-                <dd className="mt-1 truncate font-semibold text-foreground">
-                  {shop.address ?? shop.locationLabel}
+                <dt className="text-xs text-muted">Pickup Location</dt>
+                <dd className="mt-1 flex items-center gap-1.5 font-semibold text-foreground">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+                  <span className="truncate">{shop.address ?? shop.locationLabel}</span>
                 </dd>
               </div>
               {shop.contactPhone ? (
                 <div className="min-w-0 sm:col-span-2">
                   <dt className="text-xs text-muted">Store Contact</dt>
-                  <dd className="mt-1 flex items-center gap-1.5 font-mono text-xs text-foreground">
-                    <Phone className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                  <dd className="mt-1 flex items-center gap-1.5 font-mono text-xs font-medium text-foreground">
+                    <Phone className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
                     <span>{shop.contactPhone}</span>
                   </dd>
                 </div>
@@ -117,15 +117,15 @@ export function HeroSection({ shop, availableCount }: HeroSectionProps) {
             </dl>
 
             {shop.announcement ? (
-              <div className="rounded-xl border border-accent/30 bg-accent/10 p-3">
+              <div className="rounded-xl border border-accent/55 bg-accent/20 p-3">
                 <div className="flex items-start gap-2">
                   <Megaphone
-                    className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
                     aria-hidden="true"
                   />
                   <div className="min-w-0 space-y-0.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
-                      Store Announcement
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground">
+                      Store Notice
                     </p>
                     <p className="text-xs leading-relaxed text-foreground">
                       {shop.announcement}
@@ -141,25 +141,25 @@ export function HeroSection({ shop, availableCount }: HeroSectionProps) {
       {!shop.isOpen ? (
         <div
           role="status"
-          className="flex flex-col gap-2 rounded-2xl border border-red-500/35 bg-red-500/12 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-2xl border border-danger/30 bg-danger/8 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex items-start gap-3">
             <DoorClosed
-              className="mt-0.5 h-5 w-5 shrink-0 text-red-300"
+              className="mt-0.5 h-5 w-5 shrink-0 text-danger"
               aria-hidden="true"
             />
             <div>
-              <p className="text-sm font-semibold text-red-200">
-                {shop.name} is currently closed
+              <p className="text-sm font-semibold text-danger">
+                CLOSED — {shop.name} is currently not taking orders
               </p>
-              <p className="text-xs text-red-200/85">
-                You can browse available items below, and existing order tracking
-                links remain active. Ordering reopens during {shop.openingHours}.
+              <p className="mt-0.5 text-xs text-foreground/85">
+                You can browse the catalogue below and track existing orders.
+                Ordering reopens during {shop.openingHours}.
               </p>
             </div>
           </div>
           <Link href="/track/rm-night-104" className="shrink-0">
-            <Button variant="secondary" size="sm">
+            <Button variant="outline" size="sm">
               Track Existing Order
             </Button>
           </Link>

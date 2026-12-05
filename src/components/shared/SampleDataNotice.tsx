@@ -16,16 +16,16 @@ export function SampleDataNotice({
     <div
       role="status"
       className={cn(
-        'flex items-start gap-3 rounded-xl border border-accent/25 bg-accent/10 px-3.5 py-2.5 text-xs text-foreground',
+        'flex items-start gap-3 rounded-xl border border-accent/55 bg-accent/18 px-3.5 py-2.5 text-xs text-foreground',
         className
       )}
     >
       <Database
-        className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+        className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
         aria-hidden="true"
       />
       <div className="space-y-0.5">
-        <p className="font-semibold text-accent">{label}</p>
+        <p className="font-semibold text-foreground">{label}</p>
         <p className="text-muted leading-relaxed">{description}</p>
       </div>
     </div>

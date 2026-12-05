@@ -135,7 +135,7 @@ export default function CartPage() {
       {deliveryNotice ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/60 bg-accent/20 p-4 text-xs text-foreground"
         >
           <span>{deliveryNotice}</span>
           <button
@@ -151,13 +151,13 @@ export default function CartPage() {
       {cartWarnings.length > 0 ? (
         <div
           role="status"
-          className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200 space-y-1.5"
+          className="rounded-xl border border-accent/60 bg-accent/20 p-4 text-xs text-foreground space-y-1.5"
         >
-          <div className="flex items-center gap-2 font-semibold text-amber-300">
+          <div className="flex items-center gap-2 font-semibold text-foreground">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Cart updated based on live store availability</span>
           </div>
-          <ul className="list-disc pl-5 space-y-0.5">
+          <ul className="list-disc pl-5 space-y-0.5 text-foreground/85">
             {cartWarnings.map((warning, idx) => (
               <li key={idx}>{warning}</li>
             ))}
@@ -168,10 +168,10 @@ export default function CartPage() {
       {shop && !shop.isOpen ? (
         <div
           role="status"
-          className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-200"
+          className="rounded-xl border border-danger/30 bg-danger/10 p-4 text-xs text-foreground"
         >
-          {shop.hostelName} is currently closed. You can keep items saved in
-          your cart and place your order once the store reopens.
+          <span className="font-semibold text-danger">{shop.hostelName} is currently closed.</span>{' '}
+          You can keep items saved in your cart and place your order once the store reopens.
         </div>
       ) : null}
 
@@ -194,7 +194,7 @@ export default function CartPage() {
               return (
                 <Card
                   key={product.id}
-                  className="flex items-center gap-4 p-4 transition-colors hover:border-white/15"
+                  className="flex items-center gap-4 p-4 transition-colors hover:border-foreground/25"
                 >
                   <Link
                     href={`/product/${product.id}`}
@@ -222,17 +222,17 @@ export default function CartPage() {
                     <div className="flex items-start justify-between gap-2">
                       <Link
                         href={`/product/${product.id}`}
-                        className="truncate text-sm font-semibold text-foreground hover:text-accent sm:text-base"
+                        className="truncate text-sm font-semibold text-foreground hover:text-muted sm:text-base"
                       >
                         {product.name}
                       </Link>
-                      <span className="font-mono text-sm font-bold text-accent tabular-nums">
+                      <span className="font-mono text-sm font-bold text-foreground tabular-nums">
                         {formatInr(product.priceInr * quantity)}
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs text-muted">
                       {formatInr(product.priceInr)} each • {product.unitLabel} •{' '}
-                      <span className="text-emerald-400">
+                      <span className="font-medium text-success">
                         {formatStockLabel(product)}
                       </span>
                     </p>
@@ -243,7 +243,7 @@ export default function CartPage() {
                           type="button"
                           onClick={() => updateQuantity(product.id, quantity - 1)}
                           aria-label={`Decrease ${product.name} quantity`}
-                          className="flex h-7 w-7 items-center justify-center rounded-md text-foreground hover:bg-white/10 cursor-pointer"
+                          className="flex h-7 w-7 items-center justify-center rounded-md text-foreground hover:bg-card cursor-pointer"
                         >
                           <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -255,7 +255,7 @@ export default function CartPage() {
                           disabled={quantity >= maxQty}
                           onClick={() => updateQuantity(product.id, quantity + 1)}
                           aria-label={`Increase ${product.name} quantity`}
-                          className="flex h-7 w-7 items-center justify-center rounded-md text-foreground hover:bg-white/10 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-[#242424] hover:bg-accent-hover cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -265,7 +265,7 @@ export default function CartPage() {
                         type="button"
                         onClick={() => removeItem(product.id)}
                         aria-label={`Remove ${product.name}`}
-                        className="inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-red-400 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-danger cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Remove
@@ -294,7 +294,7 @@ export default function CartPage() {
               </div>
               <div className="flex justify-between border-t border-border-subtle pt-3 text-base font-bold text-foreground">
                 <dt>Total</dt>
-                <dd className="font-mono text-accent tabular-nums">
+                <dd className="font-mono text-foreground tabular-nums">
                   {formatInr(subtotalInr)}
                 </dd>
               </div>
@@ -308,7 +308,7 @@ export default function CartPage() {
                 <span
                   className={
                     isRoomDeliveryAllowed
-                      ? 'font-semibold text-emerald-400'
+                      ? 'font-semibold text-success'
                       : 'font-semibold text-muted'
                   }
                 >
@@ -321,10 +321,10 @@ export default function CartPage() {
                   <button
                     type="button"
                     onClick={() => setDeliveryMethod('self_pickup')}
-                    className={`rounded-lg border px-2.5 py-2 text-center font-medium transition-colors cursor-pointer ${
+                    className={`rounded-lg border px-2.5 py-2 text-center font-semibold transition-colors cursor-pointer ${
                       deliveryMethod === 'self_pickup'
-                        ? 'border-accent bg-accent/15 text-accent'
-                        : 'border-border-subtle bg-surface text-muted hover:text-foreground'
+                        ? 'border-accent bg-accent text-[#242424]'
+                        : 'border-border-subtle bg-card text-muted hover:text-foreground'
                     }`}
                   >
                     Self Pickup
@@ -332,10 +332,10 @@ export default function CartPage() {
                   <button
                     type="button"
                     onClick={() => setDeliveryMethod('room_delivery')}
-                    className={`rounded-lg border px-2.5 py-2 text-center font-medium transition-colors cursor-pointer ${
+                    className={`rounded-lg border px-2.5 py-2 text-center font-semibold transition-colors cursor-pointer ${
                       deliveryMethod === 'room_delivery'
-                        ? 'border-accent bg-accent/15 text-accent'
-                        : 'border-border-subtle bg-surface text-muted hover:text-foreground'
+                        ? 'border-accent bg-accent text-[#242424]'
+                        : 'border-border-subtle bg-card text-muted hover:text-foreground'
                     }`}
                   >
                     Room Delivery
@@ -345,7 +345,7 @@ export default function CartPage() {
                 <p className="leading-relaxed text-muted">
                   Room delivery is available only for orders strictly above ₹
                   {ROOM_DELIVERY_MIN_SUBTOTAL_INR}. Add{' '}
-                  <span className="font-semibold text-accent">
+                  <span className="font-semibold text-foreground">
                     {formatInr(Math.max(1, ROOM_DELIVERY_MIN_SUBTOTAL_INR + 1 - subtotalInr))}
                   </span>{' '}
                   more to unlock room delivery.

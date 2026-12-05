@@ -30,7 +30,7 @@ async function StorefrontDataShell({ children }: { children: ReactNode }) {
       source={shopsResult.source}
       initialError={combinedError}
     >
-      <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <div className="theme-storefront flex min-h-screen flex-col bg-background text-foreground">
         <StorefrontHeader />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
           {children}
@@ -46,7 +46,7 @@ export default function StorefrontLayout({ children }: LayoutProps<'/'>) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <div className="theme-storefront flex min-h-screen flex-col bg-background text-foreground">
           <header className="h-16 border-b border-border-subtle bg-background" />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
             <div className="h-56 animate-pulse rounded-3xl border border-border-subtle bg-card" />

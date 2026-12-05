@@ -27,7 +27,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-[#F6F3EC]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-3 px-2 py-1.5">
         {CUSTOMER_NAV_ITEMS.map((item) => {
@@ -42,13 +42,15 @@ export function MobileBottomNav() {
               href={item.href}
               className={cn(
                 'relative flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-medium transition-colors',
-                isActive ? 'text-accent' : 'text-muted hover:text-foreground'
+                isActive
+                  ? 'bg-accent/35 font-semibold text-foreground'
+                  : 'text-muted hover:text-foreground'
               )}
             >
               <span className="relative">
                 {renderNavIcon(item.iconName)}
                 {item.iconName === 'shopping-bag' && isHydrated && totalItems > 0 ? (
-                  <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-[#202020]">
+                  <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-[#242424]">
                     {totalItems}
                   </span>
                 ) : null}

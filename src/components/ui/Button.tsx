@@ -12,15 +12,15 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-[#202020] font-semibold hover:bg-accent-hover active:scale-[0.99] shadow-sm',
+    'bg-accent text-[#242424] font-semibold hover:bg-accent-hover active:scale-[0.99] shadow-sm',
   secondary:
-    'bg-surface-elevated text-foreground hover:bg-[#424242] border border-border-subtle',
+    'bg-surface text-foreground border border-border-subtle hover:bg-surface-elevated',
   outline:
-    'bg-transparent text-foreground border border-border-subtle hover:border-accent/60 hover:text-accent',
+    'bg-card text-foreground border border-border-subtle hover:border-foreground/35',
   ghost:
-    'bg-transparent text-muted hover:text-foreground hover:bg-white/6',
+    'bg-transparent text-muted hover:text-foreground hover:bg-foreground/5',
   danger:
-    'bg-red-500/15 text-red-300 border border-red-500/35 hover:bg-red-500/25',
+    'bg-[var(--badge-danger-bg)] text-[var(--badge-danger-fg)] border border-[var(--badge-danger-border)] hover:opacity-90',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

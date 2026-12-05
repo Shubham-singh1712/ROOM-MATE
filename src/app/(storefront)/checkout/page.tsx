@@ -288,17 +288,17 @@ export default function CheckoutPage() {
       {isShopClosed ? (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200"
+          className="flex items-start gap-3 rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-foreground"
         >
           <DoorClosed
-            className="mt-0.5 h-5 w-5 shrink-0 text-red-400"
+            className="mt-0.5 h-5 w-5 shrink-0 text-danger"
             aria-hidden="true"
           />
           <div>
-            <p className="font-semibold text-red-300">
+            <p className="font-semibold text-danger">
               {shop?.hostelName ?? 'Store'} is currently closed
             </p>
-            <p className="mt-0.5 text-xs text-red-200/80">
+            <p className="mt-0.5 text-xs text-foreground/85">
               New orders cannot be placed while the shop is closed. Existing
               tracking links remain active.
             </p>
@@ -309,7 +309,7 @@ export default function CheckoutPage() {
       {deliveryNotice ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/60 bg-accent/20 p-4 text-xs text-foreground"
         >
           <span>{deliveryNotice}</span>
           <button
@@ -325,13 +325,13 @@ export default function CheckoutPage() {
       {revalidationWarnings.length > 0 ? (
         <div
           role="status"
-          className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200 space-y-1.5"
+          className="rounded-xl border border-accent/60 bg-accent/20 p-4 text-xs text-foreground space-y-1.5"
         >
-          <div className="flex items-center gap-2 font-semibold text-amber-300">
+          <div className="flex items-center gap-2 font-semibold text-foreground">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Your cart was refreshed with latest store stock</span>
           </div>
-          <ul className="list-disc pl-5 space-y-0.5">
+          <ul className="list-disc pl-5 space-y-0.5 text-foreground/85">
             {revalidationWarnings.map((warning, idx) => (
               <li key={idx}>{warning}</li>
             ))}
@@ -347,7 +347,7 @@ export default function CheckoutPage() {
             </h2>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted">
               <LockKeyhole
-                className="h-3.5 w-3.5 text-accent"
+                className="h-3.5 w-3.5 text-foreground"
                 aria-hidden="true"
               />
               No signup required
@@ -366,16 +366,12 @@ export default function CheckoutPage() {
                   onClick={() => setDeliveryMethod('self_pickup')}
                   className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                     effectiveDeliveryMethod === 'self_pickup'
-                      ? 'border-accent bg-accent/10'
-                      : 'border-border-subtle bg-surface hover:border-white/20'
+                      ? 'border-accent bg-accent/22'
+                      : 'border-border-subtle bg-surface hover:border-foreground/25'
                   }`}
                 >
                   <Store
-                    className={`mt-0.5 h-4 w-4 shrink-0 ${
-                      effectiveDeliveryMethod === 'self_pickup'
-                        ? 'text-accent'
-                        : 'text-muted'
-                    }`}
+                    className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
@@ -394,18 +390,14 @@ export default function CheckoutPage() {
                   onClick={() => setDeliveryMethod('room_delivery')}
                   className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${
                     !isRoomDeliveryAllowed
-                      ? 'border-border-subtle bg-background opacity-55 cursor-not-allowed'
+                      ? 'border-border-subtle bg-surface/65 opacity-60 cursor-not-allowed'
                       : effectiveDeliveryMethod === 'room_delivery'
-                        ? 'border-accent bg-accent/10 cursor-pointer'
-                        : 'border-border-subtle bg-surface hover:border-white/20 cursor-pointer'
+                        ? 'border-accent bg-accent/22 cursor-pointer'
+                        : 'border-border-subtle bg-surface hover:border-foreground/25 cursor-pointer'
                   }`}
                 >
                   <Home
-                    className={`mt-0.5 h-4 w-4 shrink-0 ${
-                      effectiveDeliveryMethod === 'room_delivery'
-                        ? 'text-accent'
-                        : 'text-muted'
-                    }`}
+                    className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
@@ -422,10 +414,13 @@ export default function CheckoutPage() {
               </div>
 
               {!isRoomDeliveryAllowed ? (
-                <p className="text-xs text-amber-300/90">
+                <p className="text-xs font-medium text-muted">
                   Room delivery requires a merchandise subtotal strictly above ₹
                   {ROOM_DELIVERY_MIN_SUBTOTAL_INR}. Current subtotal:{' '}
-                  {formatInr(subtotalInr)} — Self Pickup is selected automatically.
+                  <span className="font-semibold text-foreground">
+                    {formatInr(subtotalInr)}
+                  </span>{' '}
+                  — Self Pickup is selected automatically.
                 </p>
               ) : null}
             </div>
@@ -477,19 +472,19 @@ export default function CheckoutPage() {
               />
             </div>
 
-            <div className="sm:col-span-2 rounded-xl border border-accent/25 bg-accent/8 p-4">
+            <div className="sm:col-span-2 rounded-xl border border-accent/55 bg-accent/18 p-4">
               <div className="flex items-start gap-2.5">
                 <Info
-                  className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-foreground">
                     {effectiveDeliveryMethod === 'room_delivery'
                       ? 'Room Delivery • Cash on Delivery'
                       : `Self Pickup (${shop?.address ?? shop?.locationLabel ?? "Seller's Room"})`}
                   </p>
-                  <p className="text-xs leading-relaxed text-foreground/90">
+                  <p className="text-xs leading-relaxed text-foreground/85">
                     {effectiveDeliveryMethod === 'room_delivery'
                       ? 'Seller will deliver your order directly to your hostel block and room once prepared.'
                       : PICKUP_INSTRUCTIONS}
@@ -501,7 +496,7 @@ export default function CheckoutPage() {
             {submitError ? (
               <div
                 role="alert"
-                className="sm:col-span-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300"
+                className="sm:col-span-2 rounded-xl border border-danger/35 bg-danger/10 p-3 text-xs font-medium text-danger"
               >
                 {submitError}
               </div>
@@ -561,7 +556,7 @@ export default function CheckoutPage() {
               ))}
               <li className="flex items-center justify-between border-t border-border-subtle pt-3 text-xs text-muted">
                 <span>Delivery Method</span>
-                <span className="font-semibold text-accent">
+                <span className="font-semibold text-foreground">
                   {effectiveDeliveryMethod === 'room_delivery'
                     ? 'ROOM DELIVERY'
                     : 'SELF PICKUP'}
@@ -586,7 +581,7 @@ export default function CheckoutPage() {
               </li>
               <li className="flex items-center justify-between border-t border-border-subtle pt-3 font-bold text-foreground">
                 <span>Total Amount</span>
-                <span className="font-mono text-accent tabular-nums">
+                <span className="font-mono text-foreground tabular-nums">
                   {formatInr(subtotalInr)}
                 </span>
               </li>

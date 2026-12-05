@@ -65,7 +65,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
 
       <Card className="overflow-hidden p-5 sm:p-8">
         <div className="grid gap-8 md:grid-cols-2 md:items-center">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border-subtle bg-surface/65">
             {product.imageUrl ? (
               <Image
                 src={product.imageUrl}
@@ -99,7 +99,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
               <p className="mt-1 text-sm text-muted">{product.unitLabel}</p>
             </div>
 
-            <p className="font-mono text-3xl font-bold text-accent tabular-nums">
+            <p className="font-mono text-3xl font-bold text-foreground tabular-nums">
               {formatInr(product.priceInr)}
             </p>
 
@@ -108,7 +108,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             </p>
 
             <div className="flex items-center gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-xs text-muted">
-              <Clock className="h-4 w-4 text-accent" aria-hidden="true" />
+              <Clock className="h-4 w-4 text-foreground" aria-hidden="true" />
               <span>
                 Pickup from {shop.hostelName} ({shop.locationLabel})
               </span>
@@ -134,11 +134,11 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                     type="button"
                     onClick={() => updateQuantity(product.id, quantity - 1)}
                     aria-label="Decrease quantity"
-                    className="flex h-9 w-11 items-center justify-center rounded-lg text-foreground hover:bg-white/10 cursor-pointer"
+                    className="flex h-9 w-11 items-center justify-center rounded-lg text-foreground hover:bg-card cursor-pointer"
                   >
                     <Minus className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <span className="font-mono text-sm font-bold text-accent">
+                  <span className="font-mono text-sm font-bold text-foreground">
                     {quantity} in cart
                   </span>
                   <button
@@ -146,7 +146,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                     disabled={quantity >= maxQty}
                     onClick={() => updateQuantity(product.id, quantity + 1)}
                     aria-label="Increase quantity"
-                    className="flex h-9 w-11 items-center justify-center rounded-lg bg-accent text-[#202020] hover:bg-accent-hover cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex h-9 w-11 items-center justify-center rounded-lg bg-accent text-[#242424] hover:bg-accent-hover cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
