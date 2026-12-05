@@ -301,7 +301,7 @@ export default function AdminSettingsPage() {
         </Card>
 
         <Card className="space-y-4 p-5 sm:p-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-foreground">
               Supabase Integration Status
             </h2>
@@ -325,25 +325,25 @@ export default function AdminSettingsPage() {
           </p>
 
           <div className="rounded-xl border border-border-subtle bg-[#1b1b1b] p-4 space-y-2.5 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="break-all font-mono text-muted">
                 NEXT_PUBLIC_SUPABASE_URL
               </span>
-              <span className="font-semibold text-foreground">
+              <span className="shrink-0 font-semibold text-foreground">
                 {supabaseEnv.url ? 'Set' : 'Not set'}
               </span>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="break-all font-mono text-muted">
                 NEXT_PUBLIC_SUPABASE_ANON_KEY
               </span>
-              <span className="font-semibold text-foreground">
+              <span className="shrink-0 font-semibold text-foreground">
                 {supabaseEnv.anonKey ? 'Set' : 'Not set'}
               </span>
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-muted">Shop Slug</span>
-              <span className="font-mono text-accent">{shop.slug}</span>
+              <span className="break-all font-mono text-accent">{shop.slug}</span>
             </div>
           </div>
 

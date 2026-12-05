@@ -290,7 +290,7 @@ export default function CheckoutPage() {
 
       <div className="grid gap-6 lg:grid-cols-[1.35fr_0.9fr] lg:items-start">
         <Card className="space-y-5 p-5 sm:p-6">
-          <div className="flex items-center justify-between border-b border-border-subtle pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
             <h2 className="text-base font-semibold text-foreground">
               Customer Details
             </h2>

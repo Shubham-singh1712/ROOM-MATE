@@ -361,19 +361,19 @@ export function OrderTrackView({
             Pickup &amp; Payment Details
           </h2>
           <div className="space-y-3 text-sm text-muted">
-            <div className="flex items-center justify-between border-b border-border-subtle pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
               <span>Store</span>
-              <span className="font-medium text-foreground">
+              <span className="font-medium text-foreground text-right">
                 {order.shopName}
               </span>
             </div>
-            <div className="flex items-center justify-between border-b border-border-subtle pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
               <span>Pickup Location</span>
-              <span className="font-medium text-foreground">
+              <span className="font-medium text-foreground text-right">
                 {order.shopLocation}
               </span>
             </div>
-            <div className="flex items-center justify-between border-b border-border-subtle pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
               <span>Payment Method</span>
               <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
                 <Banknote className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -403,15 +403,15 @@ export function OrderTrackView({
             {order.items.map((item) => (
               <li
                 key={item.id}
-                className="flex items-center justify-between text-muted"
+                className="flex items-start justify-between gap-3 text-muted"
               >
-                <span>
+                <span className="min-w-0 break-words">
                   {item.productName} × {item.quantity}{' '}
                   <span className="text-xs opacity-75">
                     ({formatInr(item.unitPriceInr)} ea)
                   </span>
                 </span>
-                <span className="font-mono text-foreground tabular-nums">
+                <span className="shrink-0 font-mono text-foreground tabular-nums">
                   {formatInr(item.subtotalInr)}
                 </span>
               </li>

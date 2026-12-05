@@ -115,7 +115,7 @@ export function SellerShopOnboarding({
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12 text-foreground">
       <div className="w-full max-w-xl space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <BrandLogo href="/" subtitle="Seller Onboarding" />
           <AdminLogoutButton />
         </div>

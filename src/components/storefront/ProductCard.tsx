@@ -68,7 +68,7 @@ export function ProductCard({ product, shopIsOpen }: ProductCardProps) {
           <div className="flex items-start justify-between gap-2">
             <Link
               href={`/product/${product.id}`}
-              className="text-base font-semibold text-foreground transition-colors hover:text-accent"
+              className="min-w-0 break-words text-base font-semibold text-foreground transition-colors hover:text-accent"
             >
               {product.name}
             </Link>

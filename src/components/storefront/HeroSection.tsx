@@ -30,9 +30,9 @@ export function HeroSection({ shop, availableCount }: HeroSectionProps) {
               isOpen={shop.isOpen}
               openingHours={shop.openingHours}
             />
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-[#1b1b1b] px-3 py-0.5 text-xs text-muted">
-              <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-              {shop.address ?? shop.locationLabel}
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border-subtle bg-[#1b1b1b] px-3 py-0.5 text-xs text-muted">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <span className="truncate">{shop.address ?? shop.locationLabel}</span>
             </span>
           </div>
 
@@ -53,8 +53,8 @@ export function HeroSection({ shop, availableCount }: HeroSectionProps) {
               </div>
             )}
 
-            <div className="space-y-2">
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]">
+            <div className="min-w-0 flex-1 space-y-2">
+              <h1 className="break-words text-2xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]">
                 {shop.name} —{' '}
                 <span className="text-accent">midnight made convenient.</span>
               </h1>
@@ -65,15 +65,15 @@ export function HeroSection({ shop, availableCount }: HeroSectionProps) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <a href="#catalog">
-              <Button size="lg">
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+            <a href="#catalog" className="w-full sm:w-auto">
+              <Button size="lg" className="w-full sm:w-auto">
                 <span>Browse {availableCount} Available Items</span>
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </Button>
             </a>
-            <Link href="/cart">
-              <Button variant="outline" size="lg">
+            <Link href="/cart" className="w-full sm:w-auto">
+              <Button variant="outline" size="lg" className="w-full sm:w-auto">
                 View Cart
               </Button>
             </Link>
@@ -91,22 +91,22 @@ export function HeroSection({ shop, availableCount }: HeroSectionProps) {
             </span>
           </div>
 
-          <dl className="grid grid-cols-2 gap-4 text-sm">
-            <div>
+          <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+            <div className="min-w-0">
               <dt className="text-xs text-muted">Night Hours</dt>
               <dd className="mt-1 flex items-center gap-1.5 font-semibold text-foreground">
-                <Clock className="h-4 w-4 text-accent" aria-hidden="true" />
-                {shop.openingHours}
+                <Clock className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                <span className="truncate">{shop.openingHours}</span>
               </dd>
             </div>
-            <div>
+            <div className="min-w-0">
               <dt className="text-xs text-muted">Pickup Point</dt>
               <dd className="mt-1 font-semibold text-foreground truncate">
                 {shop.address ?? shop.locationLabel}
               </dd>
             </div>
             {shop.contactPhone ? (
-              <div className="col-span-2">
+              <div className="min-w-0 sm:col-span-2">
                 <dt className="text-xs text-muted">Seller Contact</dt>
                 <dd className="mt-1 flex items-center gap-1.5 font-mono text-xs text-foreground">
                   <Phone className="h-3.5 w-3.5 text-accent" aria-hidden="true" />

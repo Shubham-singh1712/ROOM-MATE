@@ -44,9 +44,9 @@ export function AdminMobileNav() {
 
   return (
     <div className="lg:hidden">
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border-subtle bg-[#151515]/95 px-4 backdrop-blur-md">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b border-border-subtle bg-[#151515]/95 px-4 backdrop-blur-md">
         <BrandLogo href="/admin" subtitle="Seller Portal" />
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <ShopStatusBadge isOpen={shop.isOpen} compact />
           <button
             type="button"
@@ -138,7 +138,7 @@ export function AdminMobileNav() {
 
       <nav
         aria-label="Mobile seller quick tabs"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-[#151515]/95 backdrop-blur-md"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-[#151515]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
       >
         <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
           {ADMIN_NAV_ITEMS.map((item) => {

@@ -301,12 +301,12 @@ function AdminOrdersContent() {
                     {order.items.map((item) => (
                       <li
                         key={item.id}
-                        className="flex items-center justify-between text-muted"
+                        className="flex items-start justify-between gap-3 text-muted"
                       >
-                        <span className="text-foreground font-medium">
+                        <span className="min-w-0 break-words font-medium text-foreground">
                           {item.productName} × {item.quantity}
                         </span>
-                        <span className="font-mono tabular-nums">
+                        <span className="shrink-0 font-mono tabular-nums">
                           {formatInr(item.subtotalInr)}
                         </span>
                       </li>
