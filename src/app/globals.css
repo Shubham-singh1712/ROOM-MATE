@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #151515;
+  --bg-secondary: #252525;
+  --bg-elevated: #2e2e2e;
+  --border-subtle: #323232;
+  --accent: #f4c542;
+  --accent-hover: #f7cf5c;
+  --text-primary: #f4f1e9;
+  --text-secondary: #9c988e;
+  --status-success: #22c55e;
+  --status-error: #ef4444;
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-surface: var(--bg-secondary);
+  --color-surface-elevated: var(--bg-elevated);
+  --color-border-subtle: var(--border-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-foreground: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-success: var(--status-success);
+  --color-danger: var(--status-error);
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+  border-color: var(--border-subtle);
+}
+
+html {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(244, 197, 66, 0.28);
+  color: #f4f1e9;
+}
