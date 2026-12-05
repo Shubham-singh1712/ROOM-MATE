@@ -64,13 +64,31 @@ export function RecentOrdersTable() {
                     {order.orderNumber}
                   </span>
                   <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
+                  <Badge
+                    tone={
+                      order.deliveryMethod === 'room_delivery'
+                        ? 'accent'
+                        : 'neutral'
+                    }
+                  >
+                    {order.deliveryMethod === 'room_delivery'
+                      ? 'ROOM DELIVERY'
+                      : 'SELF PICKUP'}
+                  </Badge>
                   <span className="text-xs text-muted">
                     {formatTimeShort(order.createdAt)}
                   </span>
                 </div>
                 <p className="text-sm text-foreground">
                   {order.customerName} •{' '}
-                  <span className="text-muted">Room {order.roomNumber}</span>
+                  {order.deliveryMethod === 'room_delivery' ? (
+                    <span className="text-accent">
+                      {order.hostelBlock ? `${order.hostelBlock} • ` : ''}
+                      Room {order.roomNumber}
+                    </span>
+                  ) : (
+                    <span className="text-muted">Collect at seller room</span>
+                  )}
                 </p>
                 <p className="truncate text-xs text-muted">{itemSummary}</p>
               </div>

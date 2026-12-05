@@ -114,7 +114,11 @@ export async function POST(request: Request) {
       image_url: body.imageUrl?.trim() || null,
       image_path: safeImagePath,
       is_available:
-        typeof body.isAvailable === 'boolean' ? body.isAvailable : true,
+        stockQuantity === 0
+          ? false
+          : typeof body.isAvailable === 'boolean'
+            ? body.isAvailable
+            : true,
       stock_quantity: stockQuantity,
       is_popular: Boolean(body.isPopular),
     })

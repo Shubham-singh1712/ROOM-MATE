@@ -1,7 +1,38 @@
-import type { OrderStatus, PaymentStatus } from '@/types';
+import type { DeliveryMethod, OrderStatus, PaymentStatus } from '@/types';
 
 export const PICKUP_INSTRUCTIONS =
   "Your order will be collected directly from the seller's room. Wait for the seller to accept your order and mark it ready before visiting." as const;
+
+export const ROOM_DELIVERY_MIN_SUBTOTAL_INR = 80;
+
+export function isRoomDeliveryEligible(subtotalInr: number): boolean {
+  return (
+    Number.isFinite(subtotalInr) && subtotalInr > ROOM_DELIVERY_MIN_SUBTOTAL_INR
+  );
+}
+
+export function resolveDeliveryMethodForSubtotal(
+  currentMethod: DeliveryMethod,
+  subtotalInr: number
+): { deliveryMethod: DeliveryMethod; autoSwitched: boolean } {
+  if (currentMethod === 'room_delivery' && !isRoomDeliveryEligible(subtotalInr)) {
+    return { deliveryMethod: 'self_pickup', autoSwitched: true };
+  }
+  return { deliveryMethod: currentMethod, autoSwitched: false };
+}
+
+export function formatStockLabel(product: {
+  isAvailable: boolean;
+  stockQuantity?: number | null;
+}): string {
+  if (!isProductOrderable(product)) {
+    return 'Sold Out';
+  }
+  if (product.stockQuantity !== null && product.stockQuantity !== undefined) {
+    return `${product.stockQuantity} available`;
+  }
+  return 'Available';
+}
 
 export const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   pending: ['accepted', 'rejected', 'cancelled'],

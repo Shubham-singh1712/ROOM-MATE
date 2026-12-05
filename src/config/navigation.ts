@@ -15,7 +15,6 @@ export const CUSTOMER_NAV_ITEMS: NavItem[] = [
   { label: 'Store', href: '/', iconName: 'store' },
   { label: 'Cart', href: '/cart', iconName: 'shopping-bag' },
   { label: 'Track', href: '/track/rm-night-104', iconName: 'radar' },
-  { label: 'Seller', href: '/admin', iconName: 'layout-dashboard' },
 ];
 
 export const ADMIN_NAV_ITEMS: NavItem[] = [

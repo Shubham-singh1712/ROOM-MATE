@@ -19,7 +19,11 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useCart } from '@/hooks/useCart';
-import { getMaxOrderableQuantity } from '@/lib/orders/workflow';
+import {
+  formatStockLabel,
+  getMaxOrderableQuantity,
+  ROOM_DELIVERY_MIN_SUBTOTAL_INR,
+} from '@/lib/orders/workflow';
 import { formatInr } from '@/lib/utils/format';
 import type { CartItem } from '@/types';
 
@@ -29,11 +33,16 @@ export default function CartPage() {
     items,
     totalItems,
     subtotalInr,
+    deliveryMethod,
+    isRoomDeliveryAllowed,
+    deliveryNotice,
     isHydrated,
     updateQuantity,
     removeItem,
     replaceItems,
     clearCart,
+    setDeliveryMethod,
+    clearDeliveryNotice,
   } = useCart();
   const { shops, shop: defaultShop, source } = useStorefront();
   const shop = shops.find((s) => s.id === cartShopId) ?? defaultShop;
@@ -123,6 +132,22 @@ export default function CartPage() {
         ) : null}
       </div>
 
+      {deliveryNotice ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200"
+        >
+          <span>{deliveryNotice}</span>
+          <button
+            type="button"
+            onClick={clearDeliveryNotice}
+            className="font-semibold underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+
       {cartWarnings.length > 0 ? (
         <div
           role="status"
@@ -206,7 +231,10 @@ export default function CartPage() {
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs text-muted">
-                      {formatInr(product.priceInr)} each • {product.unitLabel}
+                      {formatInr(product.priceInr)} each • {product.unitLabel} •{' '}
+                      <span className="text-emerald-400">
+                        {formatStockLabel(product)}
+                      </span>
                     </p>
 
                     <div className="mt-3 flex items-center justify-between">
@@ -271,6 +299,59 @@ export default function CartPage() {
                 </dd>
               </div>
             </dl>
+
+            <div className="space-y-2 rounded-xl border border-border-subtle bg-[#1b1b1b] p-3.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-foreground">
+                  Delivery Eligibility
+                </span>
+                <span
+                  className={
+                    isRoomDeliveryAllowed
+                      ? 'font-semibold text-emerald-400'
+                      : 'font-semibold text-muted'
+                  }
+                >
+                  {isRoomDeliveryAllowed ? 'Room Delivery Unlocked' : 'Self Pickup Only'}
+                </span>
+              </div>
+
+              {isRoomDeliveryAllowed ? (
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryMethod('self_pickup')}
+                    className={`rounded-lg border px-2.5 py-2 text-center font-medium transition-colors cursor-pointer ${
+                      deliveryMethod === 'self_pickup'
+                        ? 'border-accent bg-accent/15 text-accent'
+                        : 'border-border-subtle bg-surface text-muted hover:text-foreground'
+                    }`}
+                  >
+                    Self Pickup
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryMethod('room_delivery')}
+                    className={`rounded-lg border px-2.5 py-2 text-center font-medium transition-colors cursor-pointer ${
+                      deliveryMethod === 'room_delivery'
+                        ? 'border-accent bg-accent/15 text-accent'
+                        : 'border-border-subtle bg-surface text-muted hover:text-foreground'
+                    }`}
+                  >
+                    Room Delivery
+                  </button>
+                </div>
+              ) : (
+                <p className="leading-relaxed text-muted">
+                  Room delivery is available only for orders strictly above ₹
+                  {ROOM_DELIVERY_MIN_SUBTOTAL_INR}. Add{' '}
+                  <span className="font-semibold text-accent">
+                    {formatInr(Math.max(1, ROOM_DELIVERY_MIN_SUBTOTAL_INR + 1 - subtotalInr))}
+                  </span>{' '}
+                  more to unlock room delivery.
+                </p>
+              )}
+            </div>
 
             <Link href="/checkout" className="block">
               <Button

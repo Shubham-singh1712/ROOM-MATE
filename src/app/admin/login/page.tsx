@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, type FormEvent } from 'react';
@@ -73,7 +74,17 @@ export default function AdminLoginPage() {
           return;
         }
 
-        router.push('/admin');
+        const nextParam =
+          typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('next')
+            : null;
+        const target =
+          nextParam &&
+          nextParam.startsWith('/admin') &&
+          !nextParam.startsWith('/admin/login')
+            ? nextParam
+            : '/admin';
+        router.push(target);
         router.refresh();
       } else {
         const { data, error } = await supabase.auth.signUp({
@@ -259,14 +270,6 @@ export default function AdminLoginPage() {
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Back to Storefront
             </Link>
-            {!isConfigured ? (
-              <Link
-                href="/admin"
-                className="font-medium text-accent hover:underline"
-              >
-                Preview Demo Dashboard →
-              </Link>
-            ) : null}
           </div>
         </Card>
       </div>

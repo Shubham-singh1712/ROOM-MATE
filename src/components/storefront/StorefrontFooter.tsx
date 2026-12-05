@@ -24,13 +24,6 @@ export function StorefrontFooter() {
           >
             Track Order
           </Link>
-          <Link
-            href="/admin"
-            prefetch={false}
-            className="hover:text-accent transition-colors"
-          >
-            Seller Dashboard
-          </Link>
         </div>
       </div>
     </footer>

@@ -1,4 +1,9 @@
-import type { OrderStatus, PaymentMethod, PaymentStatus } from '@/types';
+import type {
+  DeliveryMethod,
+  OrderStatus,
+  PaymentMethod,
+  PaymentStatus,
+} from '@/types';
 
 export type Json =
   | string
@@ -110,7 +115,9 @@ export interface Database {
           order_number: string;
           tracking_token_hash: string;
           customer_name: string;
-          room_number: string;
+          delivery_method: DeliveryMethod;
+          hostel_block: string | null;
+          room_number: string | null;
           contact_number: string | null;
           notes: string | null;
           idempotency_key: string | null;
@@ -127,7 +134,9 @@ export interface Database {
           order_number: string;
           tracking_token_hash: string;
           customer_name: string;
-          room_number: string;
+          delivery_method?: DeliveryMethod;
+          hostel_block?: string | null;
+          room_number?: string | null;
           contact_number?: string | null;
           notes?: string | null;
           idempotency_key?: string | null;
@@ -186,7 +195,9 @@ export interface Database {
           p_order_number: string;
           p_tracking_token_hash: string;
           p_customer_name: string;
-          p_room_number: string;
+          p_delivery_method: DeliveryMethod;
+          p_hostel_block: string | null;
+          p_room_number: string | null;
           p_contact_number: string | null;
           p_idempotency_key: string | null;
           p_items: Json;

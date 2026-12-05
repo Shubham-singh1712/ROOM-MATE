@@ -83,7 +83,7 @@ export async function PATCH(
 
   const { data: existing, error: fetchError } = await supabase
     .from('products')
-    .select('id, image_url, image_path')
+    .select('id, image_url, image_path, stock_quantity, is_available')
     .eq('id', id)
     .eq('shop_id', shop.id)
     .maybeSingle();
@@ -151,7 +151,22 @@ export async function PATCH(
         );
       }
       patch.stock_quantity = parsedStock;
+      if (parsedStock === 0) {
+        patch.is_available = false;
+      } else if (existing.stock_quantity === 0 && body.isAvailable === undefined) {
+        patch.is_available = true;
+      }
     }
+  }
+  if (
+    patch.is_available === true &&
+    (patch.stock_quantity === 0 ||
+      (patch.stock_quantity === undefined && existing.stock_quantity === 0))
+  ) {
+    return NextResponse.json(
+      { error: 'Increase available quantity above 0 before marking item available.' },
+      { status: 400 }
+    );
   }
   if (typeof body.isPopular === 'boolean') {
     patch.is_popular = body.isPopular;

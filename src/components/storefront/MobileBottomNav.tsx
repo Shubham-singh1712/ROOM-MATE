@@ -2,12 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  LayoutDashboard,
-  Radar,
-  ShoppingBag,
-  Store,
-} from 'lucide-react';
+import { Radar, ShoppingBag, Store } from 'lucide-react';
 import { CUSTOMER_NAV_ITEMS, type NavItem } from '@/config/navigation';
 import { useCart } from '@/hooks/useCart';
 import { cn } from '@/lib/utils/cn';
@@ -20,10 +15,8 @@ function renderNavIcon(iconName: NavItem['iconName']) {
     case 'shopping-bag':
       return <ShoppingBag className={cls} aria-hidden="true" />;
     case 'radar':
-      return <Radar className={cls} aria-hidden="true" />;
-    case 'layout-dashboard':
     default:
-      return <LayoutDashboard className={cls} aria-hidden="true" />;
+      return <Radar className={cls} aria-hidden="true" />;
   }
 }
 
@@ -36,7 +29,7 @@ export function MobileBottomNav() {
       aria-label="Mobile navigation"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-[#151515]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
-      <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
+      <div className="mx-auto grid max-w-md grid-cols-3 px-2 py-1.5">
         {CUSTOMER_NAV_ITEMS.map((item) => {
           const isActive =
             item.href === '/'

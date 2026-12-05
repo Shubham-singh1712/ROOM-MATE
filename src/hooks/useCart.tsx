@@ -12,15 +12,37 @@ import { SAMPLE_SHOP } from '@/lib/data/sample-data';
 import {
   getMaxOrderableQuantity,
   isProductOrderable,
+  isRoomDeliveryEligible,
+  resolveDeliveryMethodForSubtotal,
 } from '@/lib/orders/workflow';
-import type { CartItem, Product } from '@/types';
+import type { CartItem, DeliveryMethod, Product } from '@/types';
 
 const CART_STORAGE_KEY = 'roommart_cart_v1';
+const DELIVERY_STORAGE_KEY = 'roommart_delivery_method_v1';
 const EMPTY_CART: CartItem[] = [];
 
-let cachedCart: CartItem[] = EMPTY_CART;
+interface CartStoreState {
+  items: CartItem[];
+  deliveryMethod: DeliveryMethod;
+  deliveryNotice: string | null;
+}
+
+const DEFAULT_STORE_STATE: CartStoreState = {
+  items: EMPTY_CART,
+  deliveryMethod: 'self_pickup',
+  deliveryNotice: null,
+};
+
+let cachedState: CartStoreState = DEFAULT_STORE_STATE;
 let cartInitialized = false;
 const cartListeners = new Set<() => void>();
+
+function computeSubtotal(items: CartItem[]): number {
+  return items.reduce(
+    (sum, entry) => sum + entry.product.priceInr * entry.quantity,
+    0
+  );
+}
 
 function readCartFromStorage(): CartItem[] {
   if (typeof window === 'undefined') return EMPTY_CART;
@@ -42,24 +64,60 @@ function readCartFromStorage(): CartItem[] {
   }
 }
 
-function getCartSnapshot(): CartItem[] {
-  if (!cartInitialized && typeof window !== 'undefined') {
-    cachedCart = readCartFromStorage();
-    cartInitialized = true;
+function readDeliveryFromStorage(items: CartItem[]): DeliveryMethod {
+  if (typeof window === 'undefined') return 'self_pickup';
+  try {
+    const saved = window.localStorage.getItem(DELIVERY_STORAGE_KEY);
+    if (saved === 'room_delivery' && isRoomDeliveryEligible(computeSubtotal(items))) {
+      return 'room_delivery';
+    }
+    return 'self_pickup';
+  } catch {
+    return 'self_pickup';
   }
-  return cachedCart;
 }
 
-function getServerCartSnapshot(): CartItem[] {
-  return EMPTY_CART;
+function getCartStoreSnapshot(): CartStoreState {
+  if (!cartInitialized && typeof window !== 'undefined') {
+    const items = readCartFromStorage();
+    cachedState = {
+      items,
+      deliveryMethod: readDeliveryFromStorage(items),
+      deliveryNotice: null,
+    };
+    cartInitialized = true;
+  }
+  return cachedState;
+}
+
+function getServerCartSnapshot(): CartStoreState {
+  return DEFAULT_STORE_STATE;
 }
 
 function subscribeCart(listener: () => void): () => void {
   cartListeners.add(listener);
 
   const handleStorage = (event: StorageEvent) => {
-    if (event.key === CART_STORAGE_KEY) {
-      cachedCart = readCartFromStorage();
+    if (
+      event.key === CART_STORAGE_KEY ||
+      event.key === DELIVERY_STORAGE_KEY
+    ) {
+      const items = readCartFromStorage();
+      const prevMethod = cachedState.deliveryMethod;
+      const requestedMethod = readDeliveryFromStorage(items);
+      const subtotal = computeSubtotal(items);
+      const resolved = resolveDeliveryMethodForSubtotal(
+        prevMethod === 'room_delivery' ? prevMethod : requestedMethod,
+        subtotal
+      );
+
+      cachedState = {
+        items,
+        deliveryMethod: resolved.deliveryMethod,
+        deliveryNotice: resolved.autoSwitched
+          ? 'Your cart subtotal dropped to ₹80 or less. Delivery switched to Self Pickup automatically.'
+          : null,
+      };
       cartInitialized = true;
       listener();
     }
@@ -77,17 +135,23 @@ function subscribeCart(listener: () => void): () => void {
   };
 }
 
-function commitCartUpdate(updater: (prev: CartItem[]) => CartItem[]) {
-  const next = updater(getCartSnapshot());
-  cachedCart = next;
-  cartInitialized = true;
-  if (typeof window !== 'undefined') {
-    try {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore storage quota errors
-    }
+function persistState(state: CartStoreState) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state.items));
+    window.localStorage.setItem(DELIVERY_STORAGE_KEY, state.deliveryMethod);
+  } catch {
+    // Ignore storage quota errors
   }
+}
+
+function commitCartState(
+  updater: (prev: CartStoreState) => CartStoreState
+) {
+  const next = updater(getCartStoreSnapshot());
+  cachedState = next;
+  cartInitialized = true;
+  persistState(next);
   cartListeners.forEach((listener) => listener());
 }
 
@@ -98,6 +162,9 @@ interface CartContextValue {
   items: CartItem[];
   totalItems: number;
   subtotalInr: number;
+  deliveryMethod: DeliveryMethod;
+  isRoomDeliveryAllowed: boolean;
+  deliveryNotice: string | null;
   isHydrated: boolean;
   addItem: (
     product: Product,
@@ -107,21 +174,52 @@ interface CartContextValue {
   removeItem: (productId: string) => void;
   replaceItems: (nextItems: CartItem[]) => void;
   clearCart: () => void;
+  setDeliveryMethod: (method: DeliveryMethod) => void;
+  clearDeliveryNotice: () => void;
   getItemQuantity: (productId: string) => number;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const items = useSyncExternalStore(
+  const state = useSyncExternalStore(
     subscribeCart,
-    getCartSnapshot,
+    getCartStoreSnapshot,
     getServerCartSnapshot
   );
   const isHydrated = useSyncExternalStore(
     emptySubscribe,
     () => true,
     () => false
+  );
+
+  const applyItemsTransition = useCallback(
+    (
+      prev: CartStoreState,
+      nextItems: CartItem[],
+      suppressAutoSwitchNotice = false
+    ): CartStoreState => {
+      const nextSubtotal = computeSubtotal(nextItems);
+      const { deliveryMethod, autoSwitched } = resolveDeliveryMethodForSubtotal(
+        prev.deliveryMethod,
+        nextSubtotal
+      );
+
+      let deliveryNotice = prev.deliveryNotice;
+      if (autoSwitched && !suppressAutoSwitchNotice) {
+        deliveryNotice =
+          'Cart subtotal is ₹80 or below — automatically switched to Self Pickup (Room Delivery requires orders above ₹80).';
+      } else if (isRoomDeliveryEligible(nextSubtotal)) {
+        deliveryNotice = null;
+      }
+
+      return {
+        items: nextItems,
+        deliveryMethod,
+        deliveryNotice,
+      };
+    },
+    []
   );
 
   const addItem = useCallback(
@@ -138,7 +236,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
 
       const maxQty = getMaxOrderableQuantity(product);
-      const existing = getCartSnapshot().find(
+      const currentSnapshot = getCartStoreSnapshot().items;
+      const existing = currentSnapshot.find(
         (entry) => entry.product.id === product.id
       );
       const currentQty = existing ? existing.quantity : 0;
@@ -153,107 +252,154 @@ export function CartProvider({ children }: { children: ReactNode }) {
         };
       }
 
-      commitCartUpdate((prev) => {
-        // Scope cart cleanly to a single shop when adding from a different shop
-        const sameShopItems = prev.filter(
+      commitCartState((prev) => {
+        const sameShopItems = prev.items.filter(
           (entry) => entry.product.shopId === product.shopId
         );
         const match = sameShopItems.find(
           (entry) => entry.product.id === product.id
         );
-        if (match) {
-          return sameShopItems.map((entry) =>
-            entry.product.id === product.id
-              ? { ...entry, product, quantity: entry.quantity + quantity }
-              : entry
-          );
-        }
-        return [...sameShopItems, { product, quantity }];
+        const nextItems = match
+          ? sameShopItems.map((entry) =>
+              entry.product.id === product.id
+                ? { ...entry, product, quantity: entry.quantity + quantity }
+                : entry
+            )
+          : [...sameShopItems, { product, quantity }];
+
+        return applyItemsTransition(prev, nextItems);
       });
 
       return { ok: true };
     },
-    []
+    [applyItemsTransition]
   );
 
-  const updateQuantity = useCallback((productId: string, quantity: number) => {
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-      commitCartUpdate((prev) =>
-        prev.filter((entry) => entry.product.id !== productId)
-      );
-      return;
-    }
+  const updateQuantity = useCallback(
+    (productId: string, quantity: number) => {
+      commitCartState((prev) => {
+        const nextItems =
+          !Number.isInteger(quantity) || quantity <= 0
+            ? prev.items.filter((entry) => entry.product.id !== productId)
+            : prev.items.map((entry) => {
+                if (entry.product.id !== productId) return entry;
+                const maxQty = getMaxOrderableQuantity(entry.product);
+                if (maxQty <= 0) return entry;
+                return { ...entry, quantity: Math.min(quantity, maxQty) };
+              });
 
-    commitCartUpdate((prev) =>
-      prev.map((entry) => {
-        if (entry.product.id !== productId) return entry;
-        const maxQty = getMaxOrderableQuantity(entry.product);
-        if (maxQty <= 0) return entry;
-        return { ...entry, quantity: Math.min(quantity, maxQty) };
-      })
-    );
-  }, []);
+        return applyItemsTransition(prev, nextItems);
+      });
+    },
+    [applyItemsTransition]
+  );
 
-  const removeItem = useCallback((productId: string) => {
-    commitCartUpdate((prev) =>
-      prev.filter((entry) => entry.product.id !== productId)
-    );
-  }, []);
+  const removeItem = useCallback(
+    (productId: string) => {
+      commitCartState((prev) => {
+        const nextItems = prev.items.filter(
+          (entry) => entry.product.id !== productId
+        );
+        return applyItemsTransition(prev, nextItems);
+      });
+    },
+    [applyItemsTransition]
+  );
 
-  const replaceItems = useCallback((nextItems: CartItem[]) => {
-    commitCartUpdate(() => nextItems);
-  }, []);
+  const replaceItems = useCallback(
+    (nextItems: CartItem[]) => {
+      commitCartState((prev) => applyItemsTransition(prev, nextItems));
+    },
+    [applyItemsTransition]
+  );
 
   const clearCart = useCallback(() => {
-    commitCartUpdate(() => EMPTY_CART);
+    commitCartState(() => ({
+      items: EMPTY_CART,
+      deliveryMethod: 'self_pickup',
+      deliveryNotice: null,
+    }));
+  }, []);
+
+  const setDeliveryMethod = useCallback((method: DeliveryMethod) => {
+    commitCartState((prev) => {
+      const subtotal = computeSubtotal(prev.items);
+      if (method === 'room_delivery' && !isRoomDeliveryEligible(subtotal)) {
+        return {
+          ...prev,
+          deliveryMethod: 'self_pickup',
+          deliveryNotice:
+            'Room delivery is only available when your cart subtotal is above ₹80.',
+        };
+      }
+      return {
+        ...prev,
+        deliveryMethod: method,
+        deliveryNotice: null,
+      };
+    });
+  }, []);
+
+  const clearDeliveryNotice = useCallback(() => {
+    commitCartState((prev) => ({ ...prev, deliveryNotice: null }));
   }, []);
 
   const getItemQuantity = useCallback(
     (productId: string) => {
-      const match = items.find((entry) => entry.product.id === productId);
+      const match = state.items.find((entry) => entry.product.id === productId);
       return match ? match.quantity : 0;
     },
-    [items]
+    [state.items]
   );
 
   const totalItems = useMemo(
-    () => items.reduce((sum, entry) => sum + entry.quantity, 0),
-    [items]
+    () => state.items.reduce((sum, entry) => sum + entry.quantity, 0),
+    [state.items]
   );
 
   const subtotalInr = useMemo(
-    () =>
-      items.reduce(
-        (sum, entry) => sum + entry.product.priceInr * entry.quantity,
-        0
-      ),
-    [items]
+    () => computeSubtotal(state.items),
+    [state.items]
   );
+
+  const isRoomDeliveryAllowed = isRoomDeliveryEligible(subtotalInr);
 
   const value = useMemo<CartContextValue>(
     () => ({
-      shopId: items[0]?.product.shopId ?? SAMPLE_SHOP.id,
-      items,
+      shopId: state.items[0]?.product.shopId ?? SAMPLE_SHOP.id,
+      items: state.items,
       totalItems,
       subtotalInr,
+      deliveryMethod: isRoomDeliveryAllowed
+        ? state.deliveryMethod
+        : 'self_pickup',
+      isRoomDeliveryAllowed,
+      deliveryNotice: state.deliveryNotice,
       isHydrated,
       addItem,
       updateQuantity,
       removeItem,
       replaceItems,
       clearCart,
+      setDeliveryMethod,
+      clearDeliveryNotice,
       getItemQuantity,
     }),
     [
-      items,
+      state.items,
+      state.deliveryMethod,
+      state.deliveryNotice,
       totalItems,
       subtotalInr,
+      isRoomDeliveryAllowed,
       isHydrated,
       addItem,
       updateQuantity,
       removeItem,
       replaceItems,
       clearCart,
+      setDeliveryMethod,
+      clearDeliveryNotice,
       getItemQuantity,
     ]
   );

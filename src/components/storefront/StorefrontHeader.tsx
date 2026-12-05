@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Radar, ShoppingBag } from 'lucide-react';
+import { Radar, ShoppingBag } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
 import { ShopStatusBadge } from '@/components/shared/ShopStatusBadge';
 import { useStorefront } from '@/components/storefront/StorefrontProvider';
@@ -56,19 +56,6 @@ export function StorefrontHeader() {
           >
             <Radar className="h-4 w-4" aria-hidden="true" />
             Track Order
-          </Link>
-          <Link
-            href="/admin"
-            prefetch={false}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-              pathname.startsWith('/admin')
-                ? 'bg-white/8 text-foreground'
-                : 'text-muted hover:text-foreground hover:bg-white/5'
-            )}
-          >
-            <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-            Seller Portal
           </Link>
         </nav>
 

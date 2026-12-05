@@ -15,7 +15,7 @@ async function AdminAuthShell({ children }: { children: ReactNode }) {
 
   const { user, shop, source, error } = await getAuthenticatedSellerShop();
 
-  if (source === 'supabase' && !user) {
+  if (source !== 'supabase' || !user) {
     redirect('/admin/login');
   }
 

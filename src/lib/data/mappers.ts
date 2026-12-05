@@ -1,5 +1,6 @@
 import type { Database } from '@/lib/supabase/database.types';
 import type {
+  DeliveryMethod,
   Order,
   OrderItem,
   OrderStatus,
@@ -93,11 +94,16 @@ export function mapOrderRow(
   row: OrderRow,
   items: OrderItemRow[] = []
 ): Order {
+  const deliveryMethod: DeliveryMethod =
+    row.delivery_method === 'room_delivery' ? 'room_delivery' : 'self_pickup';
+
   return {
     id: row.id,
     shopId: row.shop_id,
     orderNumber: row.order_number,
     customerName: row.customer_name,
+    deliveryMethod,
+    hostelBlock: row.hostel_block,
     roomNumber: row.room_number,
     contactNumber: row.contact_number,
     notes: row.notes,
@@ -116,12 +122,18 @@ export function mapPublicOrderTracking(
   items: OrderItemRow[] = [],
   shopMeta?: { name: string; locationLabel: string }
 ): PublicOrderTracking {
+  const deliveryMethod: DeliveryMethod =
+    row.delivery_method === 'room_delivery' ? 'room_delivery' : 'self_pickup';
+
   return {
     id: row.id,
     shopId: row.shop_id,
     shopName: shopMeta?.name ?? 'ROOMMART',
     shopLocation: shopMeta?.locationLabel ?? 'Hostel Store',
     orderNumber: row.order_number,
+    deliveryMethod,
+    hostelBlock: deliveryMethod === 'room_delivery' ? row.hostel_block : null,
+    roomNumber: deliveryMethod === 'room_delivery' ? row.room_number : null,
     status: row.status as OrderStatus,
     paymentMethod: row.payment_method,
     paymentStatus: row.payment_status,

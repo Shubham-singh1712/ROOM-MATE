@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useCart } from '@/hooks/useCart';
 import {
+  formatStockLabel,
   getMaxOrderableQuantity,
   isProductOrderable,
 } from '@/lib/orders/workflow';
@@ -48,6 +49,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
 
   const quantity = isHydrated ? getItemQuantity(product.id) : 0;
   const orderable = isProductOrderable(product);
+  const stockLabel = formatStockLabel(product);
   const maxQty = getMaxOrderableQuantity(product);
   const canOrder = shop.isOpen && orderable;
 
@@ -86,13 +88,8 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                 {product.category}
               </Badge>
               <Badge tone={orderable ? 'success' : 'danger'}>
-                {orderable ? 'In Stock' : 'Sold Out'}
+                {stockLabel}
               </Badge>
-              {orderable && product.stockQuantity !== null ? (
-                <Badge tone="warning">
-                  {product.stockQuantity} left in stock
-                </Badge>
-              ) : null}
             </div>
 
             <div>

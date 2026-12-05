@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import Image from 'next/image';
 import {
+  Minus,
   Package,
   Pencil,
   Plus,
@@ -21,6 +22,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { PRODUCT_CATEGORIES } from '@/config/site';
+import { formatStockLabel, isProductOrderable } from '@/lib/orders/workflow';
 import { formatInr } from '@/lib/utils/format';
 import type { Product, ProductCategory } from '@/types';
 
@@ -125,11 +127,19 @@ export default function AdminProductsPage() {
     event.preventDefault();
     const trimmedStock = stockInput.trim();
     const parsedStock =
-      trimmedStock === '' ? null : Number.parseInt(trimmedStock, 10);
+      trimmedStock === ''
+        ? null
+        : Math.max(0, Number.parseInt(trimmedStock, 10) || 0);
 
     const payload: ProductInput = {
       ...form,
       stockQuantity: parsedStock,
+      isAvailable:
+        parsedStock === 0
+          ? false
+          : editingProduct?.stockQuantity === 0 && parsedStock !== null && parsedStock > 0
+            ? true
+            : form.isAvailable,
     };
 
     const ok = editingProduct
@@ -142,6 +152,18 @@ export default function AdminProductsPage() {
       setForm(EMPTY_FORM);
       setStockInput('');
     }
+  };
+
+  const handleStepStock = async (product: Product, delta: number) => {
+    if (source === 'sample') return;
+    const current = product.stockQuantity ?? 0;
+    const nextStock = Math.max(0, current + delta);
+    if (nextStock === current && product.stockQuantity !== null) return;
+
+    await updateProduct(product.id, {
+      stockQuantity: nextStock,
+      isAvailable: nextStock > 0,
+    });
   };
 
   return (
@@ -267,11 +289,19 @@ export default function AdminProductsPage() {
                 type="number"
                 min="0"
                 step="1"
-                label="Stock Quantity (Optional)"
+                label="Available Quantity"
                 value={stockInput}
-                onChange={(e) => setStockInput(e.target.value)}
-                placeholder="Leave blank if untracked"
-                hint="Leave blank to use Available / Sold Out toggle only, or enter a number for atomic stock tracking."
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  if (raw === '') {
+                    setStockInput('');
+                    return;
+                  }
+                  const num = Number.parseInt(raw, 10);
+                  setStockInput(Number.isNaN(num) ? '' : String(Math.max(0, num)));
+                }}
+                placeholder="e.g. 10 (or leave blank for untracked availability)"
+                hint="Setting quantity to 0 automatically marks the item Sold Out. Negative quantities are blocked."
               />
             </div>
 
@@ -429,16 +459,11 @@ export default function AdminProductsPage() {
                       <Badge tone="neutral" className="capitalize">
                         {product.category}
                       </Badge>
-                      <Badge tone={product.isAvailable ? 'success' : 'danger'}>
-                        {product.isAvailable ? 'Available' : 'Sold Out'}
+                      <Badge
+                        tone={isProductOrderable(product) ? 'success' : 'danger'}
+                      >
+                        {formatStockLabel(product)}
                       </Badge>
-                      {product.stockQuantity !== null ? (
-                        <Badge
-                          tone={product.stockQuantity > 0 ? 'accent' : 'danger'}
-                        >
-                          Stock: {product.stockQuantity}
-                        </Badge>
-                      ) : null}
                     </div>
                     <p className="text-xs text-muted">
                       {product.unitLabel} •{' '}
@@ -477,10 +502,38 @@ export default function AdminProductsPage() {
                     </>
                   ) : (
                     <>
+                      {source !== 'sample' && product.stockQuantity !== null ? (
+                        <div className="inline-flex items-center rounded-lg border border-border-subtle bg-[#1b1b1b] p-0.5">
+                          <button
+                            type="button"
+                            disabled={isMutating || product.stockQuantity <= 0}
+                            onClick={() => void handleStepStock(product, -1)}
+                            aria-label={`Decrease ${product.name} available quantity`}
+                            className="flex h-7 w-7 items-center justify-center rounded-md text-foreground hover:bg-white/10 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                          >
+                            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <span className="min-w-9 px-1 text-center font-mono text-xs font-semibold text-foreground tabular-nums">
+                            {product.stockQuantity}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={isMutating}
+                            onClick={() => void handleStepStock(product, 1)}
+                            aria-label={`Increase ${product.name} available quantity`}
+                            className="flex h-7 w-7 items-center justify-center rounded-md text-accent hover:bg-white/10 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                          >
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      ) : null}
                       <Button
                         variant={product.isAvailable ? 'secondary' : 'primary'}
                         size="sm"
-                        disabled={isMutating}
+                        disabled={
+                          isMutating ||
+                          (!product.isAvailable && product.stockQuantity === 0)
+                        }
                         onClick={() => void toggleProductAvailability(product)}
                       >
                         {product.isAvailable ? 'Mark Sold Out' : 'Mark Available'}

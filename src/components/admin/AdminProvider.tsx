@@ -543,6 +543,10 @@ export function AdminProvider({
 
   const logout = useCallback(async () => {
     try {
+      const supabase = createSupabaseBrowserClient();
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch {
       // Proceed to login redirect even if network request fails

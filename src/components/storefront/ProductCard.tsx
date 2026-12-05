@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useCart } from '@/hooks/useCart';
 import {
+  formatStockLabel,
   getMaxOrderableQuantity,
   isProductOrderable,
 } from '@/lib/orders/workflow';
@@ -23,6 +24,7 @@ export function ProductCard({ product, shopIsOpen }: ProductCardProps) {
   const { addItem, updateQuantity, getItemQuantity, isHydrated } = useCart();
   const quantity = isHydrated ? getItemQuantity(product.id) : 0;
   const orderable = isProductOrderable(product);
+  const stockLabel = formatStockLabel(product);
   const maxQty = getMaxOrderableQuantity(product);
   const canOrder = shopIsOpen && orderable;
 
@@ -53,7 +55,7 @@ export function ProductCard({ product, shopIsOpen }: ProductCardProps) {
               }`}
               aria-hidden="true"
             />
-            {orderable ? 'In Stock' : 'Sold Out'}
+            {stockLabel}
           </Badge>
         </div>
         {product.isPopular ? (
@@ -76,15 +78,21 @@ export function ProductCard({ product, shopIsOpen }: ProductCardProps) {
               {formatInr(product.priceInr)}
             </span>
           </div>
-          <div className="mt-0.5 flex items-center justify-between gap-2">
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-medium text-muted">{product.unitLabel}</p>
-            {orderable &&
-            product.stockQuantity !== null &&
-            product.stockQuantity <= 5 ? (
-              <span className="text-[11px] font-semibold text-amber-300">
-                Only {product.stockQuantity} left
-              </span>
-            ) : null}
+            <span
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                orderable ? 'text-emerald-400' : 'text-red-400'
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  orderable ? 'bg-emerald-400' : 'bg-red-400'
+                }`}
+                aria-hidden="true"
+              />
+              {stockLabel}
+            </span>
           </div>
           <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">
             {product.description || 'Fresh hostel store item.'}

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
 export function AdminLogoutButton() {
   const router = useRouter();
@@ -12,6 +13,10 @@ export function AdminLogoutButton() {
   const handleLogout = async () => {
     setIsSigningOut(true);
     try {
+      const supabase = createSupabaseBrowserClient();
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
       await fetch('/api/auth/logout', { method: 'POST' });
     } finally {
       router.push('/admin/login');

@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { AlertTriangle, PackageSearch, RefreshCw, Store } from 'lucide-react';
 import { SampleDataNotice } from '@/components/shared/SampleDataNotice';
 import { useStorefront } from '@/components/storefront/StorefrontProvider';
@@ -36,15 +35,28 @@ export function StorefrontCatalog() {
     [shops]
   );
 
-  // Display only available products by default
   const availableProducts = useMemo(
     () => products.filter((item) => isProductOrderable(item)),
     [products]
   );
 
   const scopedProducts = useMemo(() => {
-    if (selectedShopId === 'all') return availableProducts;
-    return availableProducts.filter((p) => p.shopId === selectedShopId);
+    const base =
+      selectedShopId === 'all'
+        ? products
+        : products.filter((p) => p.shopId === selectedShopId);
+
+    // Keep available items first while preserving Sold Out cards in the catalog
+    return [...base].sort((a, b) => {
+      const aOk = isProductOrderable(a) ? 0 : 1;
+      const bOk = isProductOrderable(b) ? 0 : 1;
+      return aOk - bOk;
+    });
+  }, [products, selectedShopId]);
+
+  const scopedAvailableCount = useMemo(() => {
+    if (selectedShopId === 'all') return availableProducts.length;
+    return availableProducts.filter((p) => p.shopId === selectedShopId).length;
   }, [availableProducts, selectedShopId]);
 
   const filteredProducts = useMemo(() => {
@@ -86,19 +98,14 @@ export function StorefrontCatalog() {
       <EmptyState
         icon={<Store className="h-6 w-6" aria-hidden="true" />}
         title="No stores open yet"
-        description="No sellers have registered an active hostel shop yet. Are you running a hostel convenience room?"
-        action={
-          <Link href="/admin/login">
-            <Button>Open a Seller Store</Button>
-          </Link>
-        }
+        description="No hostel convenience stores are active right now. Check back soon once stores open for the night."
       />
     );
   }
 
   return (
     <div className="space-y-8">
-      <HeroSection shop={shop} availableCount={scopedProducts.length} />
+      <HeroSection shop={shop} availableCount={scopedAvailableCount} />
 
       {source === 'sample' ? (
         <SampleDataNotice

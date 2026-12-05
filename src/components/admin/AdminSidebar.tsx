@@ -41,7 +41,6 @@ export function AdminSidebar() {
     pendingCount,
     isMuted,
     toggleMute,
-    source,
     logout,
   } = useAdminShop();
 
@@ -130,24 +129,14 @@ export function AdminSidebar() {
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
 
-        {source === 'supabase' ? (
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/10 cursor-pointer"
-          >
-            <span>Sign Out</span>
-            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        ) : (
-          <Link
-            href="/admin/login"
-            className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-foreground"
-          >
-            <span>Seller Auth Screen</span>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        )}
+        <button
+          type="button"
+          onClick={() => void logout()}
+          className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/10 cursor-pointer"
+        >
+          <span>Sign Out</span>
+          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
       </div>
     </aside>
   );

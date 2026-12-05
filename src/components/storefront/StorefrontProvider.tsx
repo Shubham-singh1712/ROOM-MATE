@@ -93,7 +93,6 @@ export function StorefrontProvider({
         .from('products')
         .select('*')
         .in('shop_id', shopIds)
-        .eq('is_available', true)
         .order('created_at', { ascending: true });
 
       if (productsError) {
@@ -139,10 +138,7 @@ export function StorefrontProvider({
   );
 
   const activeProducts = useMemo(
-    () =>
-      source === 'sample'
-        ? demo.products.filter((p) => p.isAvailable)
-        : products,
+    () => (source === 'sample' ? demo.products : products),
     [source, demo.products, products]
   );
 

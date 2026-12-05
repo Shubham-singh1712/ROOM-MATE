@@ -41,9 +41,17 @@ function mapRpcErrorToResponse(message: string) {
       { status: 404 }
     );
   }
-  if (message.includes('VALIDATION_ERROR:')) {
+  if (
+    message.includes('VALIDATION_ERROR:') ||
+    message.includes('DELIVERY_INELIGIBLE:')
+  ) {
     return NextResponse.json(
-      { error: message.replace(/^.*VALIDATION_ERROR:\s*/, '') },
+      {
+        error: message.replace(
+          /^.*?(VALIDATION_ERROR|DELIVERY_INELIGIBLE):\s*/,
+          ''
+        ),
+      },
       { status: 400 }
     );
   }
@@ -116,6 +124,8 @@ export async function POST(request: Request) {
     p_order_number: orderNumber,
     p_tracking_token_hash: trackingTokenHash,
     p_customer_name: validation.data.customerName,
+    p_delivery_method: validation.data.deliveryMethod,
+    p_hostel_block: validation.data.hostelBlock,
     p_room_number: validation.data.roomNumber,
     p_contact_number: validation.data.contactNumber,
     p_idempotency_key: validation.data.idempotencyKey,

@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   canTransitionOrderStatus,
+  formatStockLabel,
   getMaxOrderableQuantity,
   isProductOrderable,
+  isRoomDeliveryEligible,
+  resolveDeliveryMethodForSubtotal,
   resolveNextPaymentStatus,
 } from '../src/lib/orders/workflow.ts';
 import { validateCreateOrderPayload } from '../src/lib/orders/validation.ts';
@@ -39,67 +42,142 @@ test('Payment status resolves to paid on completion and cancelled on rejection',
   assert.equal(resolveNextPaymentStatus('accepted', 'pending'), 'pending');
 });
 
-test('Product orderability and stock limits respect isAvailable and stockQuantity', () => {
+test('Product orderability and stock labels handle quantities 1, 5, 0, and untracked', () => {
   assert.equal(
-    isProductOrderable({ isAvailable: false, stockQuantity: 10 }),
-    false
+    formatStockLabel({ isAvailable: true, stockQuantity: 1 }),
+    '1 available'
   );
   assert.equal(
-    getMaxOrderableQuantity({ isAvailable: false, stockQuantity: 10 }),
-    0
-  );
-  assert.equal(
-    isProductOrderable({ isAvailable: true, stockQuantity: null }),
+    isProductOrderable({ isAvailable: true, stockQuantity: 1 }),
     true
   );
+
   assert.equal(
-    getMaxOrderableQuantity({ isAvailable: true, stockQuantity: null }),
-    50
+    formatStockLabel({ isAvailable: true, stockQuantity: 5 }),
+    '5 available'
+  );
+  assert.equal(
+    getMaxOrderableQuantity({ isAvailable: true, stockQuantity: 5 }),
+    5
+  );
+
+  assert.equal(
+    formatStockLabel({ isAvailable: true, stockQuantity: 0 }),
+    'Sold Out'
   );
   assert.equal(
     isProductOrderable({ isAvailable: true, stockQuantity: 0 }),
     false
   );
   assert.equal(
-    getMaxOrderableQuantity({ isAvailable: true, stockQuantity: 3 }),
-    3
+    getMaxOrderableQuantity({ isAvailable: true, stockQuantity: 0 }),
+    0
+  );
+
+  assert.equal(
+    formatStockLabel({ isAvailable: false, stockQuantity: 10 }),
+    'Sold Out'
+  );
+  assert.equal(
+    formatStockLabel({ isAvailable: true, stockQuantity: null }),
+    'Available'
   );
 });
 
-test('Order payload validator rejects malformed inputs and merges duplicate product IDs', () => {
-  const missingDetails = validateCreateOrderPayload({
+test('Room delivery threshold strictly requires subtotal > ₹80 and auto-switches when falling below threshold', () => {
+  assert.equal(isRoomDeliveryEligible(40), false);
+  assert.equal(isRoomDeliveryEligible(80), false);
+  assert.equal(isRoomDeliveryEligible(81), true);
+  assert.equal(isRoomDeliveryEligible(120), true);
+
+  // Cart drops from ₹100 (with room_delivery selected) to ₹70 -> must auto-switch to self_pickup
+  const above = resolveDeliveryMethodForSubtotal('room_delivery', 100);
+  assert.equal(above.deliveryMethod, 'room_delivery');
+  assert.equal(above.autoSwitched, false);
+
+  const dropped = resolveDeliveryMethodForSubtotal('room_delivery', 70);
+  assert.equal(dropped.deliveryMethod, 'self_pickup');
+  assert.equal(dropped.autoSwitched, true);
+
+  const atBoundary = resolveDeliveryMethodForSubtotal('room_delivery', 80);
+  assert.equal(atBoundary.deliveryMethod, 'self_pickup');
+  assert.equal(atBoundary.autoSwitched, true);
+});
+
+test('Order payload validator validates self_pickup vs room_delivery and merges duplicate product IDs', () => {
+  // Self pickup should NOT require roomNumber or hostelBlock
+  const validSelfPickup = validateCreateOrderPayload({
     shopId: VALID_SHOP_ID,
-    customerName: 'A',
+    customerName: 'Aarav Sharma',
+    deliveryMethod: 'self_pickup',
+    roomNumber: 'ignored-room',
+    items: [{ productId: VALID_PROD_ID, quantity: 1 }],
+  });
+  assert.equal(validSelfPickup.ok, true);
+  if (validSelfPickup.ok) {
+    assert.equal(validSelfPickup.data.deliveryMethod, 'self_pickup');
+    assert.equal(validSelfPickup.data.hostelBlock, null);
+    assert.equal(validSelfPickup.data.roomNumber, null);
+  }
+
+  // Room delivery MUST require both hostelBlock and roomNumber
+  const missingRoomDetails = validateCreateOrderPayload({
+    shopId: VALID_SHOP_ID,
+    customerName: 'Aarav Sharma',
+    deliveryMethod: 'room_delivery',
+    hostelBlock: 'Block C',
     roomNumber: '',
     items: [{ productId: VALID_PROD_ID, quantity: 1 }],
   });
-  assert.equal(missingDetails.ok, false);
+  assert.equal(missingRoomDetails.ok, false);
+
+  const missingBlockDetails = validateCreateOrderPayload({
+    shopId: VALID_SHOP_ID,
+    customerName: 'Aarav Sharma',
+    deliveryMethod: 'room_delivery',
+    hostelBlock: '',
+    roomNumber: 'C-214',
+    items: [{ productId: VALID_PROD_ID, quantity: 1 }],
+  });
+  assert.equal(missingBlockDetails.ok, false);
+
+  const invalidDeliveryMethod = validateCreateOrderPayload({
+    shopId: VALID_SHOP_ID,
+    customerName: 'Aarav Sharma',
+    deliveryMethod: 'drone',
+    items: [{ productId: VALID_PROD_ID, quantity: 1 }],
+  });
+  assert.equal(invalidDeliveryMethod.ok, false);
 
   const invalidQty = validateCreateOrderPayload({
     shopId: VALID_SHOP_ID,
     customerName: 'Aarav',
-    roomNumber: 'C-214',
+    deliveryMethod: 'self_pickup',
     items: [{ productId: VALID_PROD_ID, quantity: 0 }],
   });
   assert.equal(invalidQty.ok, false);
 
-  const valid = validateCreateOrderPayload({
+  const validRoomDelivery = validateCreateOrderPayload({
     shopId: VALID_SHOP_ID,
     customerName: '  Aarav Sharma  ',
+    deliveryMethod: 'room_delivery',
+    hostelBlock: ' Block C ',
     roomNumber: ' C-214 ',
     contactNumber: '+91 9876543210',
-    price: 1, // should be ignored completely
-    totalAmount: 1, // should be ignored completely
+    price: 1, // ignored server-side
+    totalAmount: 1, // ignored server-side
     items: [
       { productId: VALID_PROD_ID, quantity: 2 },
       { productId: VALID_PROD_ID, quantity: 3 },
     ],
   });
-  assert.equal(valid.ok, true);
-  if (valid.ok) {
-    assert.equal(valid.data.customerName, 'Aarav Sharma');
-    assert.equal(valid.data.roomNumber, 'C-214');
-    assert.deepEqual(valid.data.items, [
+  assert.equal(validRoomDelivery.ok, true);
+  if (validRoomDelivery.ok) {
+    assert.equal(validRoomDelivery.data.customerName, 'Aarav Sharma');
+    assert.equal(validRoomDelivery.data.deliveryMethod, 'room_delivery');
+    assert.equal(validRoomDelivery.data.hostelBlock, 'Block C');
+    assert.equal(validRoomDelivery.data.roomNumber, 'C-214');
+    assert.deepEqual(validRoomDelivery.data.items, [
       { productId: VALID_PROD_ID, quantity: 5 },
     ]);
   }
@@ -127,11 +205,13 @@ test('Public tracking mapper omits private fields (contactNumber, tokenHash, not
       order_number: 'RM-9999',
       tracking_token_hash: 'secret-sha256-hash',
       customer_name: 'Private Name',
+      delivery_method: 'room_delivery',
+      hostel_block: 'Block C',
       room_number: 'C-214',
       contact_number: '+91 9999999999',
       notes: 'Internal note',
       idempotency_key: 'idem-1',
-      total_amount: 40,
+      total_amount: 120,
       payment_method: 'cash_on_pickup',
       payment_status: 'pending',
       status: 'ready',
@@ -145,8 +225,8 @@ test('Public tracking mapper omits private fields (contactNumber, tokenHash, not
         product_id: VALID_PROD_ID,
         product_name: 'Maggi',
         unit_price: 20,
-        quantity: 2,
-        subtotal: 40,
+        quantity: 6,
+        subtotal: 120,
       },
     ],
     { name: 'Hostel Block C', locationLabel: 'Room C-102' }
@@ -155,6 +235,9 @@ test('Public tracking mapper omits private fields (contactNumber, tokenHash, not
   const record = publicView as unknown as Record<string, unknown>;
   assert.equal(record.orderNumber, 'RM-9999');
   assert.equal(record.shopName, 'Hostel Block C');
+  assert.equal(record.deliveryMethod, 'room_delivery');
+  assert.equal(record.hostelBlock, 'Block C');
+  assert.equal(record.roomNumber, 'C-214');
   assert.equal(record.contact_number, undefined);
   assert.equal(record.contactNumber, undefined);
   assert.equal(record.tracking_token_hash, undefined);

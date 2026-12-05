@@ -12,8 +12,22 @@ export async function updateSession(request: NextRequest) {
     request,
   });
 
+  const pathname = request.nextUrl.pathname;
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
+  const isLoginRoute = pathname === '/admin/login';
+
   const { url, anonKey, isConfigured } = getSupabasePublicEnv();
   if (!isConfigured || !url || !anonKey) {
+    if (isAdminRoute && !isLoginRoute) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = '/admin/login';
+      if (pathname !== '/admin') {
+        loginUrl.searchParams.set('next', pathname);
+      } else {
+        loginUrl.search = '';
+      }
+      return NextResponse.redirect(loginUrl);
+    }
     return response;
   }
 
@@ -45,14 +59,14 @@ export async function updateSession(request: NextRequest) {
     user = null;
   }
 
-  const pathname = request.nextUrl.pathname;
-  const isAdminRoute = pathname.startsWith('/admin');
-  const isLoginRoute = pathname === '/admin/login';
-
   if (isAdminRoute && !isLoginRoute && !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/admin/login';
-    loginUrl.searchParams.set('next', pathname);
+    if (pathname !== '/admin') {
+      loginUrl.searchParams.set('next', pathname);
+    } else {
+      loginUrl.search = '';
+    }
     return NextResponse.redirect(loginUrl);
   }
 

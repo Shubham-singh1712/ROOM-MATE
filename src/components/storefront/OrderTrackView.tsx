@@ -78,6 +78,9 @@ export function OrderTrackView({
             shopName: SAMPLE_SHOP.hostelName,
             shopLocation: SAMPLE_SHOP.locationLabel,
             orderNumber: sampleMatch.orderNumber,
+            deliveryMethod: sampleMatch.deliveryMethod,
+            hostelBlock: sampleMatch.hostelBlock ?? null,
+            roomNumber: sampleMatch.roomNumber,
             status: sampleMatch.status,
             paymentMethod: sampleMatch.paymentMethod,
             paymentStatus: sampleMatch.paymentStatus,
@@ -368,11 +371,33 @@ export function OrderTrackView({
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
-              <span>Pickup Location</span>
-              <span className="font-medium text-foreground text-right">
-                {order.shopLocation}
-              </span>
+              <span>Delivery Method</span>
+              <Badge
+                tone={
+                  order.deliveryMethod === 'room_delivery' ? 'accent' : 'neutral'
+                }
+              >
+                {order.deliveryMethod === 'room_delivery'
+                  ? 'ROOM DELIVERY'
+                  : 'SELF PICKUP'}
+              </Badge>
             </div>
+            {order.deliveryMethod === 'room_delivery' ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
+                <span>Delivery Room</span>
+                <span className="font-medium text-foreground text-right">
+                  {order.hostelBlock ? `${order.hostelBlock} • ` : ''}
+                  Room {order.roomNumber}
+                </span>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
+                <span>Pickup Location</span>
+                <span className="font-medium text-foreground text-right">
+                  {order.shopLocation}
+                </span>
+              </div>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
               <span>Payment Method</span>
               <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
@@ -388,7 +413,9 @@ export function OrderTrackView({
                   aria-hidden="true"
                 />
                 <p className="text-xs leading-relaxed text-foreground/90">
-                  {PICKUP_INSTRUCTIONS}
+                  {order.deliveryMethod === 'room_delivery'
+                    ? `Room Delivery to ${order.hostelBlock ? `${order.hostelBlock}, ` : ''}Room ${order.roomNumber}. Wait for the seller to prepare and bring your order.`
+                    : PICKUP_INSTRUCTIONS}
                 </p>
               </div>
             </div>
