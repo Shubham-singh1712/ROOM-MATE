@@ -63,8 +63,7 @@ export async function getProductsByShopId(
 }
 
 /**
- * Fetches catalog products across active shops for the public storefront
- * (includes sold-out items so zero-stock products display a Sold Out indicator).
+ * Fetches available products across active shops for the public storefront.
  */
 export async function getAvailableProductsForShops(
   shopIds: string[]
@@ -72,7 +71,9 @@ export async function getAvailableProductsForShops(
   const { isConfigured } = getSupabasePublicEnv();
   if (!isConfigured) {
     return {
-      data: SAMPLE_PRODUCTS.filter((p) => shopIds.includes(p.shopId)),
+      data: SAMPLE_PRODUCTS.filter(
+        (p) => shopIds.includes(p.shopId) && p.isAvailable
+      ),
       source: 'sample',
     };
   }
@@ -95,6 +96,7 @@ export async function getAvailableProductsForShops(
       .from('products')
       .select('*')
       .in('shop_id', shopIds)
+      .eq('is_available', true)
       .order('created_at', { ascending: true });
 
     if (error) {

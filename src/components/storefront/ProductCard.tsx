@@ -48,8 +48,9 @@ export function ProductCard({ product, shopIsOpen }: ProductCardProps) {
         <div className="absolute left-3 top-3 flex items-center gap-1.5">
           <Badge tone={orderable ? 'success' : 'danger'}>
             <span
-              className={`h-1.5 w-1.5 rounded-full ${orderable ? 'bg-emerald-400' : 'bg-red-400'
-                }`}
+              className={`h-1.5 w-1.5 rounded-full ${
+                orderable ? 'bg-emerald-400' : 'bg-red-400'
+              }`}
               aria-hidden="true"
             />
             {orderable ? 'In Stock' : 'Sold Out'}
@@ -78,8 +79,8 @@ export function ProductCard({ product, shopIsOpen }: ProductCardProps) {
           <div className="mt-0.5 flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-muted">{product.unitLabel}</p>
             {orderable &&
-              product.stockQuantity !== null &&
-              product.stockQuantity <= 5 ? (
+            product.stockQuantity !== null &&
+            product.stockQuantity <= 5 ? (
               <span className="text-[11px] font-semibold text-amber-300">
                 Only {product.stockQuantity} left
               </span>

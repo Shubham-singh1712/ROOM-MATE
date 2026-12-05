@@ -91,7 +91,7 @@ function commitCartUpdate(updater: (prev: CartItem[]) => CartItem[]) {
   cartListeners.forEach((listener) => listener());
 }
 
-const emptySubscribe = () => () => { };
+const emptySubscribe = () => () => {};
 
 interface CartContextValue {
   shopId: string;

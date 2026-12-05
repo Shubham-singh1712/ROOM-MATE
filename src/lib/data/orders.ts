@@ -93,7 +93,6 @@ export async function getPublicOrderByTrackingToken(
         shopName: SAMPLE_SHOP.hostelName,
         shopLocation: SAMPLE_SHOP.locationLabel,
         orderNumber: sample.orderNumber,
-        deliveryMethod: sample.deliveryMethod,
         status: sample.status,
         paymentMethod: sample.paymentMethod,
         paymentStatus: sample.paymentStatus,

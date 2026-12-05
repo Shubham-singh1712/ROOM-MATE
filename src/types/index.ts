@@ -16,7 +16,6 @@ export type OrderStatus =
 
 export type PaymentMethod = 'cash_on_pickup';
 export type PaymentStatus = 'pending' | 'paid' | 'cancelled';
-export type DeliveryMethod = 'self_pickup' | 'room_delivery';
 
 export type DataSource = 'sample' | 'supabase';
 
@@ -82,9 +81,8 @@ export interface Order {
   orderNumber: string;
   trackingToken?: string;
   customerName: string;
-  deliveryMethod: DeliveryMethod;
-  hostelBlock?: string | null;
-  roomNumber: string | null;
+  hostelBlock?: string;
+  roomNumber: string;
   contactNumber: string | null;
   notes?: string | null;
   status: OrderStatus;
@@ -106,7 +104,6 @@ export interface PublicOrderTracking {
   shopName: string;
   shopLocation: string;
   orderNumber: string;
-  deliveryMethod: DeliveryMethod;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;

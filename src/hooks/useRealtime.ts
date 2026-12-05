@@ -58,16 +58,7 @@ export function useStorefrontRealtime(
       )
       .subscribe();
 
-    const handleResume = () => {
-      shopCallbackRef.current();
-    };
-
-    window.addEventListener('online', handleResume);
-    window.addEventListener('focus', handleResume);
-
     return () => {
-      window.removeEventListener('online', handleResume);
-      window.removeEventListener('focus', handleResume);
       void supabase.removeChannel(channel);
     };
   }, [shopId, enabled]);
