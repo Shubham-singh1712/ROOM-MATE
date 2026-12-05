@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   ChefHat,
   Clock,
-  Info,
+  MapPin,
   PackageCheck,
   Radar,
   RefreshCw,
@@ -27,17 +27,36 @@ import { ORDER_STATUS_META } from '@/config/site';
 import { useOrderTrackingRealtime } from '@/hooks/useRealtime';
 import { useDemoShop } from '@/hooks/useShopDemoState';
 import { SAMPLE_SHOP } from '@/lib/data/sample-data';
-import { PICKUP_INSTRUCTIONS } from '@/lib/orders/workflow';
+import { ORDER_STATUS_MESSAGES } from '@/lib/orders/workflow';
 import { formatInr, formatTimeShort } from '@/lib/utils/format';
 import type { DataSource, OrderStatus, PublicOrderTracking } from '@/types';
 
-const WORKFLOW_STEPS: Array<{ key: OrderStatus; label: string }> = [
-  { key: 'pending', label: 'Pending' },
-  { key: 'accepted', label: 'Accepted' },
-  { key: 'preparing', label: 'Preparing' },
-  { key: 'ready', label: 'Ready for Pickup' },
-  { key: 'completed', label: 'Completed' },
+const STATUS_SEQUENCE: OrderStatus[] = [
+  'pending',
+  'accepted',
+  'preparing',
+  'ready',
+  'completed',
 ];
+
+function StatusIcon({ status }: { status: OrderStatus }) {
+  const cls = 'h-6 w-6 shrink-0';
+  switch (status) {
+    case 'preparing':
+      return <ChefHat className={`${cls} text-foreground`} aria-hidden="true" />;
+    case 'ready':
+    case 'completed':
+      return <PackageCheck className={`${cls} text-success`} aria-hidden="true" />;
+    case 'rejected':
+    case 'cancelled':
+      return <XCircle className={`${cls} text-danger`} aria-hidden="true" />;
+    case 'accepted':
+      return <CheckCircle2 className={`${cls} text-success`} aria-hidden="true" />;
+    case 'pending':
+    default:
+      return <Clock className={`${cls} text-foreground`} aria-hidden="true" />;
+  }
+}
 
 interface OrderTrackViewProps {
   token: string;
@@ -129,7 +148,7 @@ export function OrderTrackView({
 
   if (error && !order) {
     return (
-      <div className="space-y-6">
+      <div className="mx-auto max-w-2xl space-y-5">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground"
@@ -159,7 +178,7 @@ export function OrderTrackView({
 
   if (!order) {
     return (
-      <div className="space-y-6">
+      <div className="mx-auto max-w-2xl space-y-5">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground"
@@ -171,18 +190,10 @@ export function OrderTrackView({
         <EmptyState
           icon={<Radar className="h-6 w-6" aria-hidden="true" />}
           title="Invalid or expired tracking link"
-          description={
-            source === 'sample'
-              ? `No sample order matched "${token}". Try rm-night-104 to preview the tracking timeline.`
-              : 'This tracking token does not match any order.'
-          }
+          description="This tracking token does not match any active order."
           action={
-            <Link href={source === 'sample' ? '/track/rm-night-104' : '/'}>
-              <Button>
-                {source === 'sample'
-                  ? 'Open Sample Order (rm-night-104)'
-                  : 'Back to Storefront'}
-              </Button>
+            <Link href="/">
+              <Button>Back to Storefront</Button>
             </Link>
           }
         />
@@ -190,52 +201,37 @@ export function OrderTrackView({
     );
   }
 
-  const currentStepIndex = WORKFLOW_STEPS.findIndex(
-    (step) => step.key === order.status
-  );
   const statusMeta = ORDER_STATUS_META[order.status];
-  const isTerminatedNegative =
+  const statusMessage = ORDER_STATUS_MESSAGES[order.status];
+  const isNegative =
     order.status === 'rejected' || order.status === 'cancelled';
+  const currentStepIdx = STATUS_SEQUENCE.indexOf(order.status);
+
+  const statusBannerStyle = isNegative
+    ? 'border-danger/30 bg-danger/8'
+    : order.status === 'ready' || order.status === 'completed'
+      ? 'border-success/35 bg-success/10'
+      : 'border-accent/60 bg-accent/20';
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-2xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Back to Storefront
-          </Link>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Order {order.orderNumber}
-            </h1>
-            <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
-          </div>
-          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-            <Store className="h-3.5 w-3.5 text-foreground" aria-hidden="true" />
-            <span>
-              {order.shopName} • {order.shopLocation}
-            </span>
-          </p>
-        </div>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Back to Storefront
+        </Link>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-card px-3.5 py-2 text-xs text-muted">
-            <Clock className="h-4 w-4 text-foreground" aria-hidden="true" />
-            Placed at {formatTimeShort(order.createdAt)}
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
           {source === 'supabase' ? (
             <>
-              <Badge
-                tone={connectionState === 'live' ? 'success' : 'warning'}
-              >
+              <Badge tone={connectionState === 'live' ? 'success' : 'warning'}>
                 {connectionState === 'live' ? (
                   <>
                     <Wifi className="h-3 w-3" aria-hidden="true" />
-                    Live
+                    Live Updates
                   </>
                 ) : (
                   <>
@@ -245,7 +241,7 @@ export function OrderTrackView({
                 )}
               </Badge>
               <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 onClick={() => void refreshOrder()}
                 disabled={isRefreshing}
@@ -263,8 +259,8 @@ export function OrderTrackView({
 
       {source === 'sample' ? (
         <SampleDataNotice
-          label="Order Tracking Preview — Sample Order"
-          description="Configure Supabase in .env.local to track live orders via SHA-256 hashed tokens and Realtime updates."
+          label="Order Tracking Preview"
+          description="Showing a sample order status preview."
         />
       ) : null}
 
@@ -277,181 +273,139 @@ export function OrderTrackView({
         </div>
       ) : null}
 
-      <Card className="p-5 sm:p-6">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
-          Order Status
-        </h2>
-
-        {isTerminatedNegative ? (
-          <div className="mt-4 flex items-start gap-3 rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-foreground">
-            <XCircle
-              className="mt-0.5 h-5 w-5 shrink-0 text-danger"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="font-semibold text-danger">
-                {order.status === 'rejected'
-                  ? 'Order Rejected by Seller'
-                  : 'Order Cancelled'}
-              </p>
-              <p className="mt-0.5 text-xs text-foreground/85">
-                {order.status === 'rejected'
-                  ? 'The seller could not fulfill this order right now. No cash payment is due.'
-                  : 'This order has been cancelled. No cash payment is due.'}
-              </p>
-            </div>
+      {/* Compact Prominent Status Card */}
+      <Card className="space-y-5 p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border-subtle pb-4">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wider text-muted">
+              Order Number
+            </p>
+            <h1 className="mt-0.5 font-mono text-2xl font-bold tracking-tight text-foreground">
+              {order.orderNumber}
+            </h1>
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+              <Store className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>
+                {order.shopName} • Placed at {formatTimeShort(order.createdAt)}
+              </span>
+            </p>
           </div>
-        ) : (
-          <ol className="mt-5 grid gap-3 sm:grid-cols-5">
-            {WORKFLOW_STEPS.map((step, index) => {
-              const completed = index <= currentStepIndex;
-              const isCurrent = index === currentStepIndex;
+
+          <Badge tone={statusMeta.tone} className="px-3 py-1 text-xs font-semibold">
+            {statusMeta.label}
+          </Badge>
+        </div>
+
+        <div
+          className={`flex items-start gap-3.5 rounded-2xl border p-4 ${statusBannerStyle}`}
+        >
+          <StatusIcon status={order.status} />
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="text-base font-semibold text-foreground">
+              {statusMessage}
+            </p>
+            <p className="text-xs text-muted">
+              {order.status === 'ready'
+                ? `Pickup point: ${order.shopLocation} (${order.shopName})`
+                : order.status === 'completed'
+                  ? 'Paid in cash at pickup.'
+                  : isNegative
+                    ? 'No cash payment is due.'
+                    : `Status updates automatically as ${order.shopName} processes your order.`}
+            </p>
+          </div>
+        </div>
+
+        {!isNegative ? (
+          <div
+            aria-label="Order stage indicator"
+            className="flex items-center justify-between gap-1.5 pt-1"
+          >
+            {STATUS_SEQUENCE.map((step, index) => {
+              const reached = index <= currentStepIdx;
+              const isCurrent = index === currentStepIdx;
               return (
-                <li
-                  key={step.key}
-                  className={`rounded-xl border p-3.5 transition-colors ${
-                    isCurrent
-                      ? 'border-accent bg-accent/22'
-                      : completed
-                        ? 'border-success/35 bg-success/10'
-                        : 'border-border-subtle bg-surface'
-                  }`}
+                <div
+                  key={step}
+                  className="flex flex-1 flex-col items-center gap-1.5"
                 >
-                  <div className="flex items-center gap-2">
-                    {step.key === 'preparing' ? (
-                      <ChefHat
-                        className={`h-4 w-4 ${
-                          completed ? 'text-foreground' : 'text-muted'
-                        }`}
-                        aria-hidden="true"
-                      />
-                    ) : step.key === 'ready' || step.key === 'completed' ? (
-                      <PackageCheck
-                        className={`h-4 w-4 ${
-                          completed ? 'text-success' : 'text-muted'
-                        }`}
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <CheckCircle2
-                        className={`h-4 w-4 ${
-                          completed ? 'text-success' : 'text-muted'
-                        }`}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="font-mono text-[11px] text-muted">
-                      0{index + 1}
-                    </span>
-                  </div>
-                  <p
-                    className={`mt-2 text-xs font-semibold ${
-                      completed ? 'text-foreground' : 'text-muted'
+                  <span
+                    className={`h-1.5 w-full rounded-full transition-colors ${
+                      isCurrent
+                        ? 'bg-accent'
+                        : reached
+                          ? 'bg-success'
+                          : 'bg-surface'
+                    }`}
+                  />
+                  <span
+                    className={`hidden sm:block text-[10px] font-medium capitalize ${
+                      isCurrent
+                        ? 'font-semibold text-foreground'
+                        : reached
+                          ? 'text-success'
+                          : 'text-muted'
                     }`}
                   >
-                    {step.label}
-                  </p>
-                </li>
+                    {step}
+                  </span>
+                </div>
               );
             })}
-          </ol>
-        )}
+          </div>
+        ) : null}
       </Card>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="space-y-4 p-5 sm:p-6">
-          <h2 className="text-base font-semibold text-foreground">
-            Pickup &amp; Payment Details
-          </h2>
-          <div className="space-y-3 text-sm text-muted">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
-              <span>Store</span>
-              <span className="font-medium text-foreground text-right">
-                {order.shopName}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
-              <span>Delivery Method</span>
-              <Badge
-                tone={
-                  order.deliveryMethod === 'room_delivery' ? 'accent' : 'neutral'
-                }
-              >
-                {order.deliveryMethod === 'room_delivery'
-                  ? 'ROOM DELIVERY'
-                  : 'SELF PICKUP'}
-              </Badge>
-            </div>
-            {order.deliveryMethod === 'room_delivery' ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
-                <span>Delivery Room</span>
-                <span className="font-medium text-foreground text-right">
-                  {order.hostelBlock ? `${order.hostelBlock} • ` : ''}
-                  Room {order.roomNumber}
-                </span>
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
-                <span>Pickup Location</span>
-                <span className="font-medium text-foreground text-right">
-                  {order.shopLocation}
-                </span>
-              </div>
-            )}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
-              <span>Payment Method</span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                <Banknote className="h-4 w-4 text-foreground" aria-hidden="true" />
-                CASH AT PICKUP
-              </span>
-            </div>
-
-            <div className="rounded-xl border border-accent/55 bg-accent/18 p-3.5">
-              <div className="flex items-start gap-2.5">
-                <Info
-                  className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
-                  aria-hidden="true"
-                />
-                <p className="text-xs leading-relaxed text-foreground">
-                  {order.deliveryMethod === 'room_delivery'
-                    ? `Room Delivery to ${order.hostelBlock ? `${order.hostelBlock}, ` : ''}Room ${order.roomNumber}. Wait for the seller to prepare and bring your order.`
-                    : PICKUP_INSTRUCTIONS}
-                </p>
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="space-y-4 p-5 sm:p-6">
-          <h2 className="text-base font-semibold text-foreground">
+      {/* Compact Items & Pickup Details */}
+      <Card className="divide-y divide-border-subtle">
+        <div className="space-y-3 p-5 sm:p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
             Ordered Items
           </h2>
-          <ul className="space-y-2.5 text-sm">
+          <ul className="space-y-2 text-sm">
             {order.items.map((item) => (
               <li
                 key={item.id}
-                className="flex items-start justify-between gap-3 text-muted"
+                className="flex items-start justify-between gap-3"
               >
-                <span className="min-w-0 break-words">
-                  {item.productName} × {item.quantity}{' '}
-                  <span className="text-xs opacity-75">
-                    ({formatInr(item.unitPriceInr)} ea)
-                  </span>
+                <span className="min-w-0 break-words font-medium text-foreground">
+                  {item.productName} × {item.quantity}
                 </span>
-                <span className="shrink-0 font-mono text-foreground tabular-nums">
+                <span className="shrink-0 font-mono font-semibold text-foreground tabular-nums">
                   {formatInr(item.subtotalInr)}
                 </span>
               </li>
             ))}
-            <li className="flex items-center justify-between border-t border-border-subtle pt-3 font-bold text-foreground">
-              <span>Total Amount</span>
-              <span className="font-mono text-foreground tabular-nums">
-                {formatInr(order.totalAmountInr)}
-              </span>
-            </li>
           </ul>
-        </Card>
-      </div>
+
+          <div className="flex items-center justify-between border-t border-border-subtle pt-3 text-base font-bold text-foreground">
+            <span>Total Amount</span>
+            <span className="font-mono tabular-nums">
+              {formatInr(order.totalAmountInr)}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid gap-3 bg-surface/55 p-5 text-xs sm:grid-cols-2 sm:p-6">
+          <div className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
+            <div>
+              <p className="font-semibold text-foreground">Pickup Location</p>
+              <p className="mt-0.5 text-muted">
+                {order.shopName} • {order.shopLocation}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2">
+            <Banknote className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
+            <div>
+              <p className="font-semibold text-foreground">Payment Method</p>
+              <p className="mt-0.5 text-muted">Cash at Pickup</p>
+            </div>
+          </div>
+        </div>
+      </Card>
     </div>
   );
 }

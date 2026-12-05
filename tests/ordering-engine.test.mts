@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildRoomDeliveryWhatsAppUrl,
   canTransitionOrderStatus,
   formatStockLabel,
+  formatTelHref,
   getMaxOrderableQuantity,
   isProductOrderable,
   isRoomDeliveryEligible,
+  ORDER_STATUS_MESSAGES,
   resolveDeliveryMethodForSubtotal,
   resolveNextPaymentStatus,
 } from '../src/lib/orders/workflow.ts';
@@ -104,47 +107,83 @@ test('Room delivery threshold strictly requires subtotal > ₹80 and auto-switch
   assert.equal(atBoundary.autoSwitched, true);
 });
 
-test('Order payload validator validates self_pickup vs room_delivery and merges duplicate product IDs', () => {
-  // Self pickup should NOT require roomNumber or hostelBlock
-  const validSelfPickup = validateCreateOrderPayload({
+test('Order status messages and manual Room Delivery WhatsApp/tel builders work cleanly', () => {
+  assert.equal(
+    ORDER_STATUS_MESSAGES.pending,
+    'Your order has been sent to the seller.'
+  );
+  assert.equal(
+    ORDER_STATUS_MESSAGES.accepted,
+    'Your order has been accepted.'
+  );
+  assert.equal(
+    ORDER_STATUS_MESSAGES.preparing,
+    'Your order is being prepared.'
+  );
+  assert.equal(
+    ORDER_STATUS_MESSAGES.ready,
+    "Your order is ready. Visit the seller's room to collect it."
+  );
+  assert.equal(
+    ORDER_STATUS_MESSAGES.completed,
+    'Order completed. Thank you for shopping with ROOMMART!'
+  );
+  assert.equal(
+    ORDER_STATUS_MESSAGES.rejected,
+    'Sorry, the seller cannot fulfil this order.'
+  );
+
+  assert.equal(formatTelHref('7488829969'), 'tel:7488829969');
+  assert.equal(formatTelHref(null), null);
+
+  const waUrl = buildRoomDeliveryWhatsAppUrl('7488829969', {
+    shopName: 'BLOCK I',
+    customerName: 'Aarav',
+    roomNumber: 'C-214',
+    items: [{ name: 'Maggi', quantity: 5, unitPriceInr: 20 }],
+    totalInr: 100,
+  });
+  assert.ok(waUrl && waUrl.startsWith('https://wa.me/917488829969?text='));
+  const decoded = decodeURIComponent(waUrl.split('?text=')[1]);
+  assert.ok(decoded.includes('BLOCK I'));
+  assert.ok(decoded.includes('Maggi x 5'));
+  assert.ok(decoded.includes('Rs.100'));
+  assert.equal(
+    buildRoomDeliveryWhatsAppUrl(null, {
+      shopName: 'BLOCK I',
+      items: [],
+      totalInr: 100,
+    }),
+    null
+  );
+});
+
+test('Order payload validator requires roomNumber for self_pickup and blocks online room_delivery', () => {
+  // Self pickup MUST require roomNumber and customerName
+  const missingRoomOnSelfPickup = validateCreateOrderPayload({
     shopId: VALID_SHOP_ID,
     customerName: 'Aarav Sharma',
     deliveryMethod: 'self_pickup',
-    roomNumber: 'ignored-room',
-    items: [{ productId: VALID_PROD_ID, quantity: 1 }],
-  });
-  assert.equal(validSelfPickup.ok, true);
-  if (validSelfPickup.ok) {
-    assert.equal(validSelfPickup.data.deliveryMethod, 'self_pickup');
-    assert.equal(validSelfPickup.data.hostelBlock, null);
-    assert.equal(validSelfPickup.data.roomNumber, null);
-  }
-
-  // Room delivery MUST require both hostelBlock and roomNumber
-  const missingRoomDetails = validateCreateOrderPayload({
-    shopId: VALID_SHOP_ID,
-    customerName: 'Aarav Sharma',
-    deliveryMethod: 'room_delivery',
-    hostelBlock: 'Block C',
     roomNumber: '',
     items: [{ productId: VALID_PROD_ID, quantity: 1 }],
   });
-  assert.equal(missingRoomDetails.ok, false);
+  assert.equal(missingRoomOnSelfPickup.ok, false);
 
-  const missingBlockDetails = validateCreateOrderPayload({
+  // Room delivery cannot be placed as an automatic online order
+  const blockedOnlineRoomDelivery = validateCreateOrderPayload({
     shopId: VALID_SHOP_ID,
     customerName: 'Aarav Sharma',
     deliveryMethod: 'room_delivery',
-    hostelBlock: '',
     roomNumber: 'C-214',
-    items: [{ productId: VALID_PROD_ID, quantity: 1 }],
+    items: [{ productId: VALID_PROD_ID, quantity: 6 }],
   });
-  assert.equal(missingBlockDetails.ok, false);
+  assert.equal(blockedOnlineRoomDelivery.ok, false);
 
   const invalidDeliveryMethod = validateCreateOrderPayload({
     shopId: VALID_SHOP_ID,
     customerName: 'Aarav Sharma',
     deliveryMethod: 'drone',
+    roomNumber: 'C-214',
     items: [{ productId: VALID_PROD_ID, quantity: 1 }],
   });
   assert.equal(invalidDeliveryMethod.ok, false);
@@ -153,15 +192,15 @@ test('Order payload validator validates self_pickup vs room_delivery and merges 
     shopId: VALID_SHOP_ID,
     customerName: 'Aarav',
     deliveryMethod: 'self_pickup',
+    roomNumber: 'C-214',
     items: [{ productId: VALID_PROD_ID, quantity: 0 }],
   });
   assert.equal(invalidQty.ok, false);
 
-  const validRoomDelivery = validateCreateOrderPayload({
+  const validSelfPickup = validateCreateOrderPayload({
     shopId: VALID_SHOP_ID,
     customerName: '  Aarav Sharma  ',
-    deliveryMethod: 'room_delivery',
-    hostelBlock: ' Block C ',
+    deliveryMethod: 'self_pickup',
     roomNumber: ' C-214 ',
     contactNumber: '+91 9876543210',
     price: 1, // ignored server-side
@@ -171,13 +210,13 @@ test('Order payload validator validates self_pickup vs room_delivery and merges 
       { productId: VALID_PROD_ID, quantity: 3 },
     ],
   });
-  assert.equal(validRoomDelivery.ok, true);
-  if (validRoomDelivery.ok) {
-    assert.equal(validRoomDelivery.data.customerName, 'Aarav Sharma');
-    assert.equal(validRoomDelivery.data.deliveryMethod, 'room_delivery');
-    assert.equal(validRoomDelivery.data.hostelBlock, 'Block C');
-    assert.equal(validRoomDelivery.data.roomNumber, 'C-214');
-    assert.deepEqual(validRoomDelivery.data.items, [
+  assert.equal(validSelfPickup.ok, true);
+  if (validSelfPickup.ok) {
+    assert.equal(validSelfPickup.data.customerName, 'Aarav Sharma');
+    assert.equal(validSelfPickup.data.deliveryMethod, 'self_pickup');
+    assert.equal(validSelfPickup.data.hostelBlock, null);
+    assert.equal(validSelfPickup.data.roomNumber, 'C-214');
+    assert.deepEqual(validSelfPickup.data.items, [
       { productId: VALID_PROD_ID, quantity: 5 },
     ]);
   }

@@ -84,10 +84,13 @@ export function RecentOrdersTable() {
                   {order.deliveryMethod === 'room_delivery' ? (
                     <span className="text-accent">
                       {order.hostelBlock ? `${order.hostelBlock} • ` : ''}
-                      Room {order.roomNumber}
+                      {order.roomNumber ? `Room ${order.roomNumber}` : 'Room Delivery'}
                     </span>
                   ) : (
-                    <span className="text-muted">Collect at seller room</span>
+                    <span className="text-muted">
+                      {order.roomNumber ? `Room ${order.roomNumber} • ` : ''}
+                      Self Pickup
+                    </span>
                   )}
                 </p>
                 <p className="truncate text-xs text-muted">{itemSummary}</p>

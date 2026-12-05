@@ -12,6 +12,8 @@ import {
   Home,
   Info,
   LockKeyhole,
+  MessageCircle,
+  Phone,
   Store,
 } from 'lucide-react';
 import { SampleDataNotice } from '@/components/shared/SampleDataNotice';
@@ -23,6 +25,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { useCart } from '@/hooks/useCart';
 import {
+  buildRoomDeliveryWhatsAppUrl,
+  formatTelHref,
   PICKUP_INSTRUCTIONS,
   ROOM_DELIVERY_MIN_SUBTOTAL_INR,
 } from '@/lib/orders/workflow';
@@ -49,7 +53,6 @@ export default function CheckoutPage() {
   const shop = shops.find((s) => s.id === cartShopId) ?? defaultShop;
 
   const [customerName, setCustomerName] = useState('');
-  const [hostelBlock, setHostelBlock] = useState('');
   const [roomNumber, setRoomNumber] = useState('');
   const [contactNumber, setContactNumber] = useState('');
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
@@ -114,21 +117,42 @@ export default function CheckoutPage() {
     : 'self_pickup';
 
   const isShopClosed = Boolean(shop && !shop.isOpen);
-  const canSubmit =
+  const canSubmitSelfPickup =
     source === 'supabase' &&
+    effectiveDeliveryMethod === 'self_pickup' &&
     !isShopClosed &&
     isHydrated &&
     items.length > 0 &&
     !isRevalidating &&
     !isSubmitting;
 
-  const handleSubmit = async (event: FormEvent) => {
+  const telHref = formatTelHref(shop?.contactPhone);
+  const whatsappHref = buildRoomDeliveryWhatsAppUrl(shop?.contactPhone, {
+    shopName: shop?.name ?? 'ROOMMART',
+    customerName,
+    roomNumber,
+    items: items.map((entry) => ({
+      name: entry.product.name,
+      quantity: entry.quantity,
+      unitPriceInr: entry.product.priceInr,
+    })),
+    totalInr: subtotalInr,
+  });
+
+  const handleSelfPickupSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setSubmitError(null);
 
+    if (effectiveDeliveryMethod !== 'self_pickup') {
+      setSubmitError(
+        'Room delivery is arranged directly with the seller via phone or WhatsApp.'
+      );
+      return;
+    }
+
     if (source !== 'supabase' || !shop) {
       setSubmitError(
-        'Live checkout requires Supabase credentials in .env.local.'
+        'Live checkout requires Supabase credentials to place orders.'
       );
       return;
     }
@@ -139,7 +163,6 @@ export default function CheckoutPage() {
     }
 
     const trimmedName = customerName.trim();
-    const trimmedBlock = hostelBlock.trim();
     const trimmedRoom = roomNumber.trim();
     const trimmedContact = contactNumber.trim();
 
@@ -148,21 +171,9 @@ export default function CheckoutPage() {
       return;
     }
 
-    if (effectiveDeliveryMethod === 'room_delivery') {
-      if (!isRoomDeliveryAllowed) {
-        setSubmitError(
-          `Room delivery is only available when order subtotal is above ₹${ROOM_DELIVERY_MIN_SUBTOTAL_INR}.`
-        );
-        return;
-      }
-      if (!trimmedBlock) {
-        setSubmitError('Please enter your hostel / block for room delivery.');
-        return;
-      }
-      if (!trimmedRoom) {
-        setSubmitError('Please enter your room number for room delivery.');
-        return;
-      }
+    if (!trimmedRoom) {
+      setSubmitError('Please enter your hostel room number.');
+      return;
     }
 
     if (trimmedContact && !/^[+\d\s\-()]{7,20}$/.test(trimmedContact)) {
@@ -183,15 +194,8 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           shopId: shop.id,
           customerName: trimmedName,
-          deliveryMethod: effectiveDeliveryMethod,
-          hostelBlock:
-            effectiveDeliveryMethod === 'room_delivery'
-              ? trimmedBlock
-              : undefined,
-          roomNumber:
-            effectiveDeliveryMethod === 'room_delivery'
-              ? trimmedRoom
-              : undefined,
+          roomNumber: trimmedRoom,
+          deliveryMethod: 'self_pickup',
           contactNumber: trimmedContact || undefined,
           idempotencyKey: idempotencyKey || undefined,
           items: items.map((entry) => ({
@@ -264,11 +268,10 @@ export default function CheckoutPage() {
             Back to Cart
           </Link>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
-            Guest Checkout
+            Checkout
           </h1>
           <p className="text-sm text-muted">
-            No account needed — submit your details and get a private order
-            tracking link.
+            No account needed — place a Self Pickup order and track it live.
           </p>
         </div>
 
@@ -281,7 +284,7 @@ export default function CheckoutPage() {
       {source === 'sample' ? (
         <SampleDataNotice
           label="Sample Mode — Checkout Disabled"
-          description="Add NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY in .env.local to place real server-verified orders."
+          description="Live ordering connects to Supabase."
         />
       ) : null}
 
@@ -343,7 +346,7 @@ export default function CheckoutPage() {
         <Card className="space-y-5 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
             <h2 className="text-base font-semibold text-foreground">
-              Delivery Method &amp; Details
+              Order &amp; Delivery Options
             </h2>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted">
               <LockKeyhole
@@ -354,16 +357,19 @@ export default function CheckoutPage() {
             </span>
           </div>
 
-          <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2 space-y-2.5">
-              <span className="block text-xs font-medium uppercase tracking-wider text-muted">
-                Choose Delivery Option *
-              </span>
+          <div className="space-y-2.5">
+            <span className="block text-xs font-medium uppercase tracking-wider text-muted">
+              Choose Delivery Method
+            </span>
 
+            {isRoomDeliveryAllowed ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 <button
                   type="button"
-                  onClick={() => setDeliveryMethod('self_pickup')}
+                  onClick={() => {
+                    setSubmitError(null);
+                    setDeliveryMethod('self_pickup');
+                  }}
                   className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                     effectiveDeliveryMethod === 'self_pickup'
                       ? 'border-accent bg-accent/22'
@@ -379,21 +385,21 @@ export default function CheckoutPage() {
                       Self Pickup
                     </p>
                     <p className="mt-0.5 text-xs text-muted">
-                      Collect directly from seller&apos;s room.
+                      Place order normally and pay cash at pickup.
                     </p>
                   </div>
                 </button>
 
                 <button
                   type="button"
-                  disabled={!isRoomDeliveryAllowed}
-                  onClick={() => setDeliveryMethod('room_delivery')}
-                  className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${
-                    !isRoomDeliveryAllowed
-                      ? 'border-border-subtle bg-surface/65 opacity-60 cursor-not-allowed'
-                      : effectiveDeliveryMethod === 'room_delivery'
-                        ? 'border-accent bg-accent/22 cursor-pointer'
-                        : 'border-border-subtle bg-surface hover:border-foreground/25 cursor-pointer'
+                  onClick={() => {
+                    setSubmitError(null);
+                    setDeliveryMethod('room_delivery');
+                  }}
+                  className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                    effectiveDeliveryMethod === 'room_delivery'
+                      ? 'border-accent bg-accent/22'
+                      : 'border-border-subtle bg-surface hover:border-foreground/25'
                   }`}
                 >
                   <Home
@@ -405,130 +411,197 @@ export default function CheckoutPage() {
                       Room Delivery
                     </p>
                     <p className="mt-0.5 text-xs text-muted">
-                      {isRoomDeliveryAllowed
-                        ? 'Receive the order at your hostel room.'
-                        : `Requires order above ₹${ROOM_DELIVERY_MIN_SUBTOTAL_INR}.`}
+                      Contact the seller to arrange payment and delivery.
                     </p>
                   </div>
                 </button>
               </div>
-
-              {!isRoomDeliveryAllowed ? (
-                <p className="text-xs font-medium text-muted">
-                  Room delivery requires a merchandise subtotal strictly above ₹
+            ) : (
+              <div className="space-y-2 rounded-xl border border-border-subtle bg-surface p-4">
+                <div className="flex items-center gap-2.5">
+                  <Store className="h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-foreground">
+                    Self Pickup Only
+                  </p>
+                </div>
+                <p className="text-xs leading-relaxed text-muted">
+                  Room delivery requires a cart subtotal strictly above ₹
                   {ROOM_DELIVERY_MIN_SUBTOTAL_INR}. Current subtotal:{' '}
                   <span className="font-semibold text-foreground">
                     {formatInr(subtotalInr)}
-                  </span>{' '}
-                  — Self Pickup is selected automatically.
+                  </span>
+                  . Place your Self Pickup order below and pay cash when collecting.
                 </p>
-              ) : null}
-            </div>
+              </div>
+            )}
+          </div>
 
-            <div className="sm:col-span-2">
+          {effectiveDeliveryMethod === 'self_pickup' ? (
+            <form
+              onSubmit={handleSelfPickupSubmit}
+              className="grid gap-4 sm:grid-cols-2"
+            >
               <Input
                 id="customer-name"
-                label="Customer Name *"
+                label="Your Name *"
                 placeholder="e.g. Aarav Sharma"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 required
                 disabled={source === 'sample' || isSubmitting || isShopClosed}
               />
-            </div>
-
-            {effectiveDeliveryMethod === 'room_delivery' ? (
-              <>
+              <Input
+                id="room-number"
+                label="Room Number *"
+                placeholder="e.g. C-214"
+                value={roomNumber}
+                onChange={(e) => setRoomNumber(e.target.value)}
+                required
+                disabled={source === 'sample' || isSubmitting || isShopClosed}
+              />
+              <div className="sm:col-span-2">
                 <Input
-                  id="hostel-block"
-                  label="Hostel / Block *"
-                  placeholder="e.g. Block C"
-                  value={hostelBlock}
-                  onChange={(e) => setHostelBlock(e.target.value)}
-                  required
+                  id="contact-number"
+                  label="Contact Number (Optional)"
+                  placeholder="e.g. +91 98XXXXXXXX"
+                  value={contactNumber}
+                  onChange={(e) => setContactNumber(e.target.value)}
                   disabled={source === 'sample' || isSubmitting || isShopClosed}
+                  hint="Only visible to the seller in case they need to reach you."
+                />
+              </div>
+
+              <div className="sm:col-span-2 rounded-xl border border-accent/55 bg-accent/18 p-4">
+                <div className="flex items-start gap-2.5">
+                  <Info
+                    className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
+                    aria-hidden="true"
+                  />
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                      Self Pickup ({shop?.address ?? shop?.locationLabel ?? "Seller's Room"})
+                    </p>
+                    <p className="text-xs leading-relaxed text-foreground/85">
+                      {PICKUP_INSTRUCTIONS}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {submitError ? (
+                <div
+                  role="alert"
+                  className="sm:col-span-2 rounded-xl border border-danger/35 bg-danger/10 p-3 text-xs font-medium text-danger"
+                >
+                  {submitError}
+                </div>
+              ) : null}
+
+              <div className="sm:col-span-2 pt-1 flex flex-wrap items-center justify-between gap-3">
+                <Button type="submit" size="lg" disabled={!canSubmitSelfPickup}>
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {isRevalidating
+                      ? 'Checking Availability...'
+                      : isSubmitting
+                        ? 'Placing Order...'
+                        : source === 'sample'
+                          ? 'Configure Supabase to Order'
+                          : isShopClosed
+                            ? 'Shop Currently Closed'
+                            : 'Place Self Pickup Order'}
+                  </span>
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-accent/60 bg-accent/20 p-4 space-y-1.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                  Manual Room Delivery Confirmation Required
+                </p>
+                <p className="text-xs leading-relaxed text-foreground/90">
+                  Online payment is not yet integrated, so room delivery requires
+                  direct seller confirmation and payment arrangement. Contact{' '}
+                  <span className="font-semibold">{shop?.name ?? 'the seller'}</span>{' '}
+                  directly below — delivery will be arranged once they confirm.
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  id="delivery-customer-name"
+                  label="Your Name (Included in WhatsApp)"
+                  placeholder="e.g. Aarav Sharma"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
                 />
                 <Input
-                  id="room-number"
-                  label="Room Number *"
+                  id="delivery-room-number"
+                  label="Your Room Number (Included in WhatsApp)"
                   placeholder="e.g. C-214"
                   value={roomNumber}
                   onChange={(e) => setRoomNumber(e.target.value)}
-                  required
-                  disabled={source === 'sample' || isSubmitting || isShopClosed}
                 />
-              </>
-            ) : null}
+              </div>
 
-            <div className="sm:col-span-2">
-              <Input
-                id="contact-number"
-                label="Contact Number (Optional)"
-                placeholder="e.g. +91 98XXXXXXXX"
-                value={contactNumber}
-                onChange={(e) => setContactNumber(e.target.value)}
-                disabled={source === 'sample' || isSubmitting || isShopClosed}
-                hint="Only visible to the seller in case they need to reach you."
-              />
-            </div>
+              {shop?.contactPhone ? (
+                <div className="rounded-xl border border-border-subtle bg-surface p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-medium uppercase tracking-wider text-muted">
+                      Seller Contact Number
+                    </span>
+                    <span className="font-mono text-sm font-bold text-foreground">
+                      {shop.contactPhone}
+                    </span>
+                  </div>
 
-            <div className="sm:col-span-2 rounded-xl border border-accent/55 bg-accent/18 p-4">
-              <div className="flex items-start gap-2.5">
-                <Info
-                  className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
-                  aria-hidden="true"
-                />
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-foreground">
-                    {effectiveDeliveryMethod === 'room_delivery'
-                      ? 'Room Delivery • Cash on Delivery'
-                      : `Self Pickup (${shop?.address ?? shop?.locationLabel ?? "Seller's Room"})`}
-                  </p>
-                  <p className="text-xs leading-relaxed text-foreground/85">
-                    {effectiveDeliveryMethod === 'room_delivery'
-                      ? 'Seller will deliver your order directly to your hostel block and room once prepared.'
-                      : PICKUP_INSTRUCTIONS}
-                  </p>
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                    {telHref ? (
+                      <a href={telHref} className="w-full sm:flex-1">
+                        <Button variant="outline" size="lg" className="w-full">
+                          <Phone className="h-4 w-4" aria-hidden="true" />
+                          <span>Call {shop.contactPhone}</span>
+                        </Button>
+                      </a>
+                    ) : null}
+
+                    {whatsappHref ? (
+                      <a
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full sm:flex-1"
+                      >
+                        <Button size="lg" className="w-full">
+                          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                          <span>WhatsApp Order Summary</span>
+                        </Button>
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="rounded-xl border border-border-subtle bg-surface p-4 text-xs text-muted">
+                  The seller has not added a contact phone number yet. Switch to{' '}
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryMethod('self_pickup')}
+                    className="font-semibold text-foreground underline cursor-pointer"
+                  >
+                    Self Pickup
+                  </button>{' '}
+                  to place your order now.
+                </div>
+              )}
+
+              <p className="text-xs text-muted">
+                Note: Room delivery enquiries are handled directly with the
+                seller and do not create an automatic confirmed order on the
+                storefront.
+              </p>
             </div>
-
-            {submitError ? (
-              <div
-                role="alert"
-                className="sm:col-span-2 rounded-xl border border-danger/35 bg-danger/10 p-3 text-xs font-medium text-danger"
-              >
-                {submitError}
-              </div>
-            ) : null}
-
-            <div className="sm:col-span-2 pt-1 flex flex-wrap items-center justify-between gap-3">
-              <Button type="submit" size="lg" disabled={!canSubmit}>
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {isRevalidating
-                    ? 'Checking Availability...'
-                    : isSubmitting
-                      ? 'Placing Order...'
-                      : source === 'sample'
-                        ? 'Configure Supabase to Order'
-                        : isShopClosed
-                          ? 'Shop Currently Closed'
-                          : effectiveDeliveryMethod === 'room_delivery'
-                            ? 'Place Room Delivery Order'
-                            : 'Place Self Pickup Order'}
-                </span>
-              </Button>
-
-              {source === 'sample' ? (
-                <Link href="/track/rm-night-104">
-                  <Button variant="outline" size="lg">
-                    Preview Sample Tracking
-                  </Button>
-                </Link>
-              ) : null}
-            </div>
-          </form>
+          )}
         </Card>
 
         <Card className="space-y-4 p-5 sm:p-6">
@@ -555,28 +628,19 @@ export default function CheckoutPage() {
                 </li>
               ))}
               <li className="flex items-center justify-between border-t border-border-subtle pt-3 text-xs text-muted">
-                <span>Delivery Method</span>
+                <span>Delivery Option</span>
                 <span className="font-semibold text-foreground">
                   {effectiveDeliveryMethod === 'room_delivery'
-                    ? 'ROOM DELIVERY'
+                    ? 'ROOM DELIVERY (SELLER CONTACT)'
                     : 'SELF PICKUP'}
                 </span>
               </li>
-              {effectiveDeliveryMethod === 'room_delivery' &&
-              (hostelBlock.trim() || roomNumber.trim()) ? (
-                <li className="flex items-center justify-between gap-2 text-xs text-muted">
-                  <span>Deliver To</span>
-                  <span className="font-medium text-foreground text-right">
-                    {[hostelBlock.trim(), roomNumber.trim() ? `Room ${roomNumber.trim()}` : '']
-                      .filter(Boolean)
-                      .join(' • ')}
-                  </span>
-                </li>
-              ) : null}
               <li className="flex items-center justify-between text-xs text-muted">
-                <span>Payment Method</span>
+                <span>Payment</span>
                 <span className="font-semibold text-foreground">
-                  CASH AT PICKUP
+                  {effectiveDeliveryMethod === 'room_delivery'
+                    ? 'Arrange directly with seller'
+                    : 'CASH AT PICKUP'}
                 </span>
               </li>
               <li className="flex items-center justify-between border-t border-border-subtle pt-3 font-bold text-foreground">

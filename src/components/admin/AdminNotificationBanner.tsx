@@ -35,8 +35,9 @@ export function AdminNotificationBanner() {
           </p>
           <p className="text-xs text-muted">
             {newOrderAlert.customerName} (
+            {newOrderAlert.roomNumber ? `Room ${newOrderAlert.roomNumber} • ` : ''}
             {newOrderAlert.deliveryMethod === 'room_delivery'
-              ? `Room Delivery • ${newOrderAlert.hostelBlock ? `${newOrderAlert.hostelBlock} ` : ''}Room ${newOrderAlert.roomNumber}`
+              ? 'Room Delivery'
               : 'Self Pickup'}
             ) • {newOrderAlert.items.length} item(s)
           </p>

@@ -338,7 +338,7 @@ export default function CartPage() {
                         : 'border-border-subtle bg-card text-muted hover:text-foreground'
                     }`}
                   >
-                    Room Delivery
+                    Room Delivery (Contact Seller)
                   </button>
                 </div>
               ) : (

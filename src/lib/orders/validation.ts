@@ -10,7 +10,7 @@ export interface ValidatedOrderInput {
   customerName: string;
   deliveryMethod: DeliveryMethod;
   hostelBlock: string | null;
-  roomNumber: string | null;
+  roomNumber: string;
   contactNumber: string | null;
   idempotencyKey: string | null;
   items: CreateOrderInputItem[];
@@ -39,14 +39,19 @@ export function validateCreateOrderPayload(rawBody: unknown):
         ? body.deliveryMethod.trim()
         : '__invalid__';
 
-  if (rawDelivery !== 'self_pickup' && rawDelivery !== 'room_delivery') {
+  if (rawDelivery === 'room_delivery') {
+    return {
+      ok: false,
+      error:
+        'Room delivery requires direct seller confirmation via phone or WhatsApp and cannot be submitted as an online order.',
+    };
+  }
+
+  if (rawDelivery !== 'self_pickup') {
     return { ok: false, error: 'Invalid delivery method.' };
   }
-  const deliveryMethod: DeliveryMethod = rawDelivery;
 
-  const rawHostelBlock =
-    typeof body.hostelBlock === 'string' ? body.hostelBlock.trim() : '';
-  const rawRoomNumber =
+  const roomNumber =
     typeof body.roomNumber === 'string' ? body.roomNumber.trim() : '';
   const rawContact =
     typeof body.contactNumber === 'string' ? body.contactNumber.trim() : '';
@@ -66,21 +71,11 @@ export function validateCreateOrderPayload(rawBody: unknown):
     };
   }
 
-  if (deliveryMethod === 'room_delivery') {
-    if (rawHostelBlock.length < 1 || rawHostelBlock.length > 60) {
-      return {
-        ok: false,
-        error:
-          'Hostel / block is required for room delivery (max 60 characters).',
-      };
-    }
-
-    if (rawRoomNumber.length < 1 || rawRoomNumber.length > 40) {
-      return {
-        ok: false,
-        error: 'Hostel room number is required for room delivery (max 40 characters).',
-      };
-    }
+  if (roomNumber.length < 1 || roomNumber.length > 40) {
+    return {
+      ok: false,
+      error: 'Hostel room number is required (max 40 characters).',
+    };
   }
 
   if (rawContact && !CONTACT_REGEX.test(rawContact)) {
@@ -134,9 +129,9 @@ export function validateCreateOrderPayload(rawBody: unknown):
     data: {
       shopId,
       customerName,
-      deliveryMethod,
-      hostelBlock: deliveryMethod === 'room_delivery' ? rawHostelBlock : null,
-      roomNumber: deliveryMethod === 'room_delivery' ? rawRoomNumber : null,
+      deliveryMethod: 'self_pickup',
+      hostelBlock: null,
+      roomNumber,
       contactNumber: rawContact || null,
       idempotencyKey: idempotencyKey || null,
       items: Array.from(mergedQuantities.entries()).map(
